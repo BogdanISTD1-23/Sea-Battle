@@ -1,0 +1,234 @@
+import javax.swing.JFrame;
+import javax.swing.JTextArea;
+import javax.swing.JScrollPane;
+import java.awt.Font;
+import java.awt.Color;
+import javax.swing.JMenuBar;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import javax.swing.KeyStroke;
+import java.awt.event.KeyEvent;
+import java.awt.event.ActionEvent;
+import javax.swing.ImageIcon;
+import javax.swing.JSeparator;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import java.io.File;
+
+
+public class Viewer {
+
+  private JTextArea textArea;
+  private JFileChooser fileChooser;
+
+  public Viewer() {
+    Controller controller = new Controller(this);
+    createGUI(controller);
+  }
+
+  private void createGUI(Controller controller) {
+
+    JMenuBar menuBar = createJMenuBar(controller);
+    JScrollPane editorArea = createEditorArea();
+
+    JFrame frame = new JFrame("Stylepad MVC Pattern");
+    frame.setSize(800, 800);
+    frame.setLocation(500, 150);
+    frame.setJMenuBar(menuBar);
+    frame.add("Center", editorArea);
+    frame.setVisible(true);
+  }
+
+  private JMenuBar createJMenuBar(Controller controller) {
+
+    JMenu fileMenu = createFileMenu(controller);
+    JMenu editMenu = createEditMenu(controller);
+
+    JMenuBar menuBar = new JMenuBar();
+    menuBar.add(fileMenu);
+    menuBar.add(editMenu);
+    return menuBar;
+  }
+
+  private JMenu createFileMenu(Controller controller) {
+
+    JMenuItem newDocument = new JMenuItem("New", new ImageIcon("images/new.gif"));
+    newDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, ActionEvent.CTRL_MASK));
+    newDocument.addActionListener(controller);
+    newDocument.setActionCommand("New_Document");
+
+    JMenuItem openDocument = new JMenuItem("Open ...", new ImageIcon("images/open.gif"));
+    openDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
+    openDocument.addActionListener(controller);
+    openDocument.setActionCommand("Open_Document");
+    JMenuItem saveDocument = new JMenuItem("Save", new ImageIcon("images/save.gif"));
+    saveDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
+    saveDocument.addActionListener(controller);
+    saveDocument.setActionCommand("Save_Document");
+
+    JMenuItem saveAsDocument = new JMenuItem("Save As ...", new ImageIcon("images/save_as.gif"));
+    saveAsDocument.addActionListener(controller);
+    saveAsDocument.setActionCommand("Save_Document");
+
+    JMenuItem printDocument = new JMenuItem("Print ...", new ImageIcon("images/print.gif"));
+    printDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
+    printDocument.addActionListener(controller);
+    printDocument.setActionCommand("Print_Document");
+
+    JMenuItem imageDocument = new JMenuItem("Open Image", new ImageIcon("images/wordSpace.gif"));
+    imageDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_I, ActionEvent.CTRL_MASK));
+    imageDocument.addActionListener(controller);
+    imageDocument.setActionCommand("Open_Image");
+
+    JMenuItem closeProgram = new JMenuItem("Exit");
+    closeProgram.addActionListener(controller);
+    closeProgram.setActionCommand("Exit");
+
+    JMenuItem testDocument = new JMenuItem("Test Document", new ImageIcon("images/duke_test.png"));
+    testDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, ActionEvent.CTRL_MASK));
+    testDocument.addActionListener(controller);
+    testDocument.setActionCommand("Test_Document");
+
+
+    JMenu fileMenu = new JMenu("File");
+    fileMenu.setMnemonic('F');
+    fileMenu.add(newDocument);
+    fileMenu.add(openDocument);
+    fileMenu.add(saveDocument);
+    fileMenu.add(saveAsDocument);
+    fileMenu.add(new JSeparator());
+    fileMenu.add(imageDocument);
+    fileMenu.add(new JSeparator());
+    fileMenu.add(printDocument);
+    fileMenu.add(new JSeparator());
+    fileMenu.add(closeProgram);
+    fileMenu.add(new JSeparator());
+    fileMenu.add(testDocument);
+
+    return fileMenu;
+  }
+
+  private JMenu createEditMenu(Controller controller) {
+    JMenuItem cutJMenuItem = new JMenuItem("Cut", new ImageIcon("images/cut.gif"));
+    cutJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, ActionEvent.CTRL_MASK));
+    cutJMenuItem.addActionListener(controller);
+    cutJMenuItem.setActionCommand("Cut");
+
+    JMenuItem copyJMenuItem = new JMenuItem("Copy", new ImageIcon("images/copy.gif"));
+    copyJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, ActionEvent.CTRL_MASK));
+    copyJMenuItem.addActionListener(controller);
+    copyJMenuItem.setActionCommand("Copy");
+
+    JMenuItem pasteJMenuItem = new JMenuItem("Paste", new ImageIcon("images/past.gif"));
+    pasteJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.CTRL_MASK));
+    pasteJMenuItem.addActionListener(controller);
+    pasteJMenuItem.setActionCommand("Paste");
+
+    JMenuItem deleteJMenuItem = new JMenuItem("Clear", new ImageIcon("images/delit.gif"));
+    deleteJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_D, ActionEvent.CTRL_MASK));
+    deleteJMenuItem.addActionListener(controller);
+    deleteJMenuItem.setActionCommand("Clear");
+
+    JMenuItem findJMenuItem = new JMenuItem("Find", new ImageIcon("images/find.gif"));
+    findJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, ActionEvent.CTRL_MASK));
+    findJMenuItem.addActionListener(controller);
+    findJMenuItem.setActionCommand("Find");
+
+    JMenuItem findMoreJMenuItem = new JMenuItem("Find more...");
+    findMoreJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F3, 0));
+    findMoreJMenuItem.addActionListener(controller);
+    findMoreJMenuItem.setActionCommand("Find_more");
+
+    JMenuItem goJMenuItem = new JMenuItem("Go", new ImageIcon("images/go.gif"));
+    goJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_G, ActionEvent.CTRL_MASK));
+    goJMenuItem.addActionListener(controller);
+    goJMenuItem.setActionCommand("Go");
+
+    JMenuItem markerAllJMenuItem = new JMenuItem("Select all", new ImageIcon("images/marker.gif"));
+    markerAllJMenuItem.setAccelerator(KeyStroke.getKeyStroke(65, ActionEvent.CTRL_MASK));
+    markerAllJMenuItem.addActionListener(controller);
+    markerAllJMenuItem.setActionCommand("MarkerAll");
+
+    JMenuItem timeJMenuItem = new JMenuItem("Time and date", new ImageIcon("images/time.gif"));
+    timeJMenuItem.setAccelerator(KeyStroke.getKeyStroke(116, 0));
+    timeJMenuItem.addActionListener(controller);
+    timeJMenuItem.setActionCommand("Time_and_date");
+
+    JMenu editMenu = new JMenu("Edit");
+    editMenu.setMnemonic('E');
+    editMenu.add(cutJMenuItem);
+    editMenu.add(copyJMenuItem);
+    editMenu.add(pasteJMenuItem);
+    editMenu.add(deleteJMenuItem);
+    editMenu.add(new JSeparator());
+    editMenu.add(findJMenuItem);
+    editMenu.add(findMoreJMenuItem);
+    editMenu.add(goJMenuItem);
+    editMenu.add(new JSeparator());
+    editMenu.add(markerAllJMenuItem);
+    editMenu.add(timeJMenuItem);
+
+    return editMenu;
+
+  }
+
+  public JScrollPane createEditorArea() {
+    String text = "\n\n\n\n\nIn Xanadu did Kubla Khan\nA stately pleasure-dome decree:\nWhere Alph, the sacred river, ran\nThrough caverns measureless to man\nDown to a sunless sea.";
+    Font fontTextArea = new Font("Bernard MT Condensed", Font.PLAIN, 35);
+    Color colorTextArea = Color.BLACK;
+    textArea = new JTextArea(text);
+    textArea.setFont(fontTextArea);
+    textArea.setForeground(colorTextArea);
+    JScrollPane scrollPane = new JScrollPane(textArea);
+    return scrollPane;
+  }
+
+  public File showFileDialog(String status) {
+
+    if(fileChooser == null) {
+      fileChooser = new JFileChooser();
+    }
+    int returnValue = -1;
+
+    if(status.equals("Open")) {
+      returnValue = fileChooser.showOpenDialog(null);
+    } else if(status.equals("Save")) {
+      returnValue = fileChooser.showSaveDialog(null);
+    }
+
+    if (returnValue == JFileChooser.APPROVE_OPTION) {
+      File file = fileChooser.getSelectedFile();
+      return file;
+    }
+    return null;
+  }
+
+  public boolean showNewDocumentDialog() {
+    String[] options = {"Yes", "No", "Cancel"};
+
+    int answer = JOptionPane.showOptionDialog(null,
+    "Would you like to save "
+    + "into file?",
+    "New Document",
+    JOptionPane.YES_NO_CANCEL_OPTION,
+    JOptionPane.QUESTION_MESSAGE,
+    null,
+    options,
+    options[2]);
+
+    if(answer == 0) {
+      return true;
+    } else if(answer == 1) {
+      textArea.setText("");
+    }
+    return false;
+  }
+
+  public void update(String text) {
+    textArea.setText(text);
+  }
+
+  public String contentTextArea() {
+    return textArea.getText();
+  }
+}
