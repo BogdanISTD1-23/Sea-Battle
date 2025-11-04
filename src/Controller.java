@@ -11,21 +11,21 @@ import java.util.ArrayList;
 
 public class Controller implements ActionListener {
 
-  private Viewer viewer;
+  private View view;
 
-  public Controller(Viewer viewer) {
-    this.viewer = viewer;
+  public Controller(View view) {
+    this.view = view;
   }
 
   public void actionPerformed(ActionEvent event) {
     String command = event.getActionCommand();
 
-    if(command.equals("New_Document")) {
-      boolean flag = viewer.showNewDocumentDialog();
+    if(command.equals("NEW_DOCUMENT")) {
+      boolean flag = view.showNewDocumentDialog();
       if(flag) {
-        File file = viewer.showFileDialog("Save");
+        File file = view.showFileDialog("Save");
         if(file != null) {
-          String text = viewer.contentTextArea();
+          String text = view.contentTextArea();
           boolean savedFlag = saveToFile(file, text);
           if(savedFlag) {
             System.out.println();
@@ -35,18 +35,18 @@ public class Controller implements ActionListener {
         }
       }
 
-    } else if(command.equals("Open_Document")) {
-      File file = viewer.showFileDialog("Open");
+    } else if(command.equals("OPEN_DOCUMENT")) {
+      File file = view.showFileDialog("Open");
       if(file != null) {
         String contentFile = openFile(file);
         if(contentFile != null) {
-          viewer.update(contentFile);
+          view.update(contentFile);
         }
       }
-    } else if(command.equals("Save_Document")) {
-      File file = viewer.showFileDialog("Save");
+    } else if(command.equals("SAVE_DOCUMENT")) {
+      File file = view.showFileDialog("Save");
       if(file != null) {
-        String text = viewer.contentTextArea();
+        String text = view.contentTextArea();
         boolean savedFlag = saveToFile(file, text);
         if(savedFlag) {
           System.out.println();
