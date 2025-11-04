@@ -21,7 +21,7 @@ public class Controller implements ActionListener {
     String command = event.getActionCommand();
 
     if(command.equals("NEW_DOCUMENT")) {
-      boolean flag = viewerer.showNewDocumentDialog();
+      boolean flag = viewer.showNewDocumentDialog();
       if(flag) {
         File file = viewer.showFileDialog("Save");
         if(file != null) {
