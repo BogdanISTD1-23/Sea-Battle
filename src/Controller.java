@@ -11,21 +11,21 @@ import java.util.ArrayList;
 
 public class Controller implements ActionListener {
 
-  private View view;
+  private Viewer viewer;
 
-  public Controller(View view) {
-    this.view = view;
+  public Controller(Viewer viewer) {
+    this.viewer = viewer;
   }
 
   public void actionPerformed(ActionEvent event) {
     String command = event.getActionCommand();
 
     if(command.equals("NEW_DOCUMENT")) {
-      boolean flag = view.showNewDocumentDialog();
+      boolean flag = viewerer.showNewDocumentDialog();
       if(flag) {
-        File file = view.showFileDialog("Save");
+        File file = viewer.showFileDialog("Save");
         if(file != null) {
-          String text = view.contentTextArea();
+          String text = viewer.contentTextArea();
           boolean savedFlag = saveToFile(file, text);
           if(savedFlag) {
             System.out.println();
@@ -36,17 +36,17 @@ public class Controller implements ActionListener {
       }
 
     } else if(command.equals("OPEN_DOCUMENT")) {
-      File file = view.showFileDialog("Open");
+      File file = viewer.showFileDialog("Open");
       if(file != null) {
         String contentFile = openFile(file);
         if(contentFile != null) {
-          view.update(contentFile);
+          viewer.update(contentFile);
         }
       }
     } else if(command.equals("SAVE_DOCUMENT")) {
-      File file = view.showFileDialog("Save");
+      File file = viewer.showFileDialog("Save");
       if(file != null) {
-        String text = view.contentTextArea();
+        String text = viewer.contentTextArea();
         boolean savedFlag = saveToFile(file, text);
         if(savedFlag) {
           System.out.println();
