@@ -1,51 +1,64 @@
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
-import java.util.Optional;
 import java.io.File;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.FileWriter;
 import java.util.List;
 import java.util.ArrayList;
 
 public class Controller implements ActionListener {
 
-  private View view;
-  private String temp;
+  private Viewer viewer;
 
-  public Controller(View view) {
-    this.view = view;
-    temp = "";
+  public Controller(Viewer viewer) {
+    this.viewer = viewer;
   }
 
   public void actionPerformed(ActionEvent event) {
     String command = event.getActionCommand();
 
     if(command.equals("New_Document")) {
-      temp = "New_Document";
+      boolean flag = viewer.showNewDocumentDialog();
+      if(flag) {
+        File file = viewer.showFileDialog("Save");
+        if(file != null) {
+          String text = viewer.contentTextArea();
+          boolean savedFlag = saveToFile(file, text);
+          if(savedFlag) {
+            System.out.println();
+          } else {
+            System.out.println();
+          }
+        }
+      }
+
     } else if(command.equals("Open_Document")) {
-
-      Optional<File> fileOptional = view.showFileDialog();
-
-      if(fileOptional.isPresent()) {
-        File file = fileOptional.get();
+      File file = viewer.showFileDialog("Open");
+      if(file != null) {
         String contentFile = openFile(file);
         if(contentFile != null) {
-          temp = contentFile;
-        } else {
-          return;
+          viewer.update(contentFile);
         }
-      } else {
-        return;
       }
-    } else {
-      temp = "Not_Command";
+    } else if(command.equals("Save_Document")) {
+      File file = viewer.showFileDialog("Save");
+      if(file != null) {
+        String text = viewer.contentTextArea();
+        boolean savedFlag = saveToFile(file, text);
+        if(savedFlag) {
+          System.out.println();
+        } else {
+          System.out.println();
+        }
+      }
     }
-    view.update(temp);
-    temp = "";
   }
 
   private String openFile(File file) {
+
     BufferedReader in = null;
 
     try {
@@ -61,8 +74,7 @@ public class Controller implements ActionListener {
       return content;
     } catch (IOException ioe) {
       System.out.println(ioe);
-    }
-    finally {
+    } finally {
       if (in != null) {
         try {
           in.close();
@@ -72,5 +84,24 @@ public class Controller implements ActionListener {
       }
     }
     return null;
+  }
+
+  private boolean saveToFile(File file, String text) {
+
+    PrintWriter out = null;
+
+    try {
+      out = new PrintWriter(new FileWriter(file));
+      out.println(text);
+      out.flush();
+      return true;
+    } catch (IOException ioe) {
+      System.out.println(ioe);
+      return false;
+    } finally {
+      if (out != null) {
+        out.close();
+      }
+    }
   }
 }
