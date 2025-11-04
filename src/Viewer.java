@@ -14,6 +14,9 @@ import javax.swing.JSeparator;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import java.io.File;
+import javax.swing.JToolBar;
+import javax.swing.JButton;
+import java.awt.BorderLayout;
 
 
 public class Viewer {
@@ -27,17 +30,20 @@ public class Viewer {
   }
 
   private void createGUI(Controller controller) {
-
     JMenuBar menuBar = createJMenuBar(controller);
     JScrollPane editorArea = createEditorArea();
+    JToolBar toolBar = createToolBar(controller);  // ← создать тулбар
 
     JFrame frame = new JFrame("Stylepad MVC Pattern");
     frame.setSize(800, 800);
     frame.setLocation(500, 150);
+    frame.setLayout(new BorderLayout());
     frame.setJMenuBar(menuBar);
-    frame.add("Center", editorArea);
+    frame.add(toolBar, BorderLayout.NORTH);
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.add(editorArea, BorderLayout.CENTER);  // ← исправить: editorArea, а не scrollPane
     frame.setVisible(true);
-  }
+}
 
   private JMenuBar createJMenuBar(Controller controller) {
 
@@ -230,5 +236,62 @@ public class Viewer {
 
   public String contentTextArea() {
     return textArea.getText();
+  }
+  private JToolBar createToolBar(Controller controller) {
+      JToolBar toolBar = new JToolBar();
+
+
+      JButton newButton = new JButton(new ImageIcon("images/new.gif"));
+      newButton.setToolTipText("New Document");
+      newButton.setActionCommand("NEW_DOCUMENT"); // совпадает с меню
+      newButton.addActionListener(controller);
+      toolBar.add(newButton);
+
+
+      JButton openButton = new JButton(new ImageIcon("images/open.gif"));
+      openButton.setToolTipText("Open File");
+      openButton.setActionCommand("OPEN_DOCUMENT"); // совпадает с меню
+      openButton.addActionListener(controller);
+      toolBar.add(openButton);
+
+
+      JButton saveButton = new JButton(new ImageIcon("images/save.gif"));
+      saveButton.setToolTipText("Save File");
+      saveButton.setActionCommand("SAVE_DOCUMENT"); // совпадает с меню
+      saveButton.addActionListener(controller);
+      toolBar.add(saveButton);
+
+
+      JButton printButton = new JButton(new ImageIcon("images/print.gif"));
+      printButton.setToolTipText("Print Document");
+      printButton.setActionCommand("PRINT_DOCUMENT"); // совпадает с меню
+      printButton.addActionListener(controller);
+      toolBar.add(printButton);
+
+
+      toolBar.addSeparator();
+
+
+      JButton cutButton = new JButton(new ImageIcon("images/cut.gif"));
+      cutButton.setToolTipText("Cut");
+      cutButton.setActionCommand("CUT");
+      cutButton.addActionListener(controller);
+      toolBar.add(cutButton);
+
+
+      JButton copyButton = new JButton(new ImageIcon("images/copy.gif"));
+      copyButton.setToolTipText("Copy");
+      copyButton.setActionCommand("COPY");
+      copyButton.addActionListener(controller);
+      toolBar.add(copyButton);
+
+
+      JButton pasteButton = new JButton(new ImageIcon("images/past.gif"));
+      pasteButton.setToolTipText("Paste");
+      pasteButton.setActionCommand("PASTE");
+      pasteButton.addActionListener(controller);
+      toolBar.add(pasteButton);
+
+      return toolBar;
   }
 }
