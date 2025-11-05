@@ -313,6 +313,18 @@ public class Viewer {
   public String contentTextArea() {
     return textArea.getText();
   }
+    public void cut() {
+      textArea.cut();
+    }
+
+    public void copy() {
+      textArea.copy();
+    }
+
+    public void paste() {
+      textArea.paste();
+    }
+
   private JToolBar createToolBar(Controller controller) {
       JToolBar toolBar = new JToolBar();
 
