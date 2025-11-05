@@ -51,12 +51,14 @@ public class Viewer {
     JMenu editMenu = createEditMenu(controller);
     JMenu formatMenu = createFormatMenu(controller);
     JMenu viewMenu = createViewMenu(controller);
+    JMenu helpMenu = createHelpMenu(controller);
 
     JMenuBar menuBar = new JMenuBar();
     menuBar.add(fileMenu);
     menuBar.add(editMenu);
     menuBar.add(formatMenu);
     menuBar.add(viewMenu);
+    menuBar.add(helpMenu);
     return menuBar;
   }
 
@@ -212,6 +214,25 @@ public class Viewer {
     viewMenu.add(viewJMenuItem);
 
     return viewMenu;
+  }
+
+  private JMenu createHelpMenu(Controller controller) {
+    JMenuItem viewHelpJMenuItem = new JMenuItem("View Help", new ImageIcon("images/cut.gif"));
+    viewHelpJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.SHIFT_MASK));
+    viewHelpJMenuItem.addActionListener(controller);
+    viewHelpJMenuItem.setActionCommand("Font");
+
+    JMenuItem aboutJMenuItem = new JMenuItem("About", new ImageIcon("images/copy.gif"));
+    aboutJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, ActionEvent.SHIFT_MASK));
+    aboutJMenuItem.addActionListener(controller);
+    aboutJMenuItem.setActionCommand("Text Color");
+
+    JMenu helpMenu = new JMenu("Help");
+    helpMenu.setMnemonic('H');
+    helpMenu.add(viewHelpJMenuItem);
+    helpMenu.add(aboutJMenuItem);
+
+    return helpMenu;
   }
 
   public JScrollPane createEditorArea() {
