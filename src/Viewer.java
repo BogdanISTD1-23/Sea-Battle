@@ -17,12 +17,29 @@ import java.io.File;
 import javax.swing.JToolBar;
 import javax.swing.JButton;
 import java.awt.BorderLayout;
+import javax.swing.JPanel;
+import javax.swing.JLabel;
+import javax.swing.BorderFactory;
+import java.awt.GridLayout;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.event.CaretListener;
+import javax.swing.SwingUtilities;
+import javax.swing.text.BadLocationException;
+
+
+
 
 
 public class Viewer {
 
   private JTextArea textArea;
   private JFileChooser fileChooser;
+
+  private JLabel statusLabel;
+  private JLabel fileNameLabel;
+  private JLabel cursorLabel;
+  private JLabel lengthLabel;
 
   public Viewer() {
     Controller controller = new Controller(this);
@@ -42,6 +59,8 @@ public class Viewer {
     frame.add(toolBar, BorderLayout.NORTH);
     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     frame.add(editorArea, BorderLayout.CENTER);  // ← исправить: editorArea, а не scrollPane
+    frame.add(createFooter(), BorderLayout.SOUTH);
+    addListeners();
     frame.setVisible(true);
 }
 
@@ -351,4 +370,88 @@ public class Viewer {
 
       return toolBar;
   }
+
+  private JPanel createFooter() {
+    JPanel footerPanel  = new JPanel(new GridLayout(1, 4));
+
+    statusLabel = new JLabel("Status: Ready");
+    fileNameLabel = new JLabel("File: New Document");
+    cursorLabel = new JLabel("Line: 1, Column: 1");
+    lengthLabel = new JLabel("Length: 0 chars");
+
+    statusLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+    fileNameLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+    cursorLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+    lengthLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+
+    footerPanel.add(statusLabel);
+    footerPanel.add(fileNameLabel);
+    footerPanel.add(cursorLabel);
+    footerPanel.add(lengthLabel);
+
+    footerPanel.setBackground(Color.LIGHT_GRAY);
+    footerPanel.setBorder(BorderFactory.createEtchedBorder());
+
+    return footerPanel;
+}
+
+
+
+private void addListeners() {
+
+    textArea.getDocument().addDocumentListener(new DocumentListener() {
+        @Override
+        public void insertUpdate(DocumentEvent e) {
+            onDocumentChanged();
+        }
+        @Override
+        public void removeUpdate(DocumentEvent e) {
+            onDocumentChanged();
+        }
+        @Override
+        public void changedUpdate(DocumentEvent e) {
+            onDocumentChanged();
+        }
+        private void onDocumentChanged() {
+            updateLength();
+            setStatus("Modified");
+        }
+    });
+
+    textArea.addCaretListener(event -> {
+        int caretPos = event.getDot();
+        try {
+            int line = textArea.getLineOfOffset(caretPos) + 1;
+            int column = caretPos - textArea.getLineStartOffset(line - 1) + 1;
+            setCursorPosition(line, column);
+        } catch (BadLocationException ex) {
+            setCursorPosition(1, 1);
+        }
+    });
+}
+
+private void updateLength() {
+    int length = textArea.getText().length();
+    SwingUtilities.invokeLater(() ->
+        lengthLabel.setText("Length: " + length + " chars")
+    );
+}
+
+private void setStatus(String text) {
+    SwingUtilities.invokeLater(() ->
+        statusLabel.setText("Status: " + text)
+    );
+}
+
+private void setCursorPosition(int line, int column) {
+    SwingUtilities.invokeLater(() ->
+        cursorLabel.setText("Line: " + line + ", Column: " + column)
+    );
+}
+
+public void markSaved() {
+    setStatus("Saved");
+}
+
+
 }
