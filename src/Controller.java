@@ -54,9 +54,14 @@ public class Controller implements ActionListener {
           System.out.println();
         }
       }
+    } else if(command.equalsIgnoreCase("Cut")) {
+      viewer.cut();
+    } else if(command.equalsIgnoreCase("Copy")) {
+      viewer.copy();
+    } else if(command.equalsIgnoreCase("Paste")) {
+      viewer.paste();
     }
   }
-
   private String openFile(File file) {
 
     BufferedReader in = null;
