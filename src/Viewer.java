@@ -257,7 +257,7 @@ public class Viewer {
   }
 
   public JScrollPane createEditorArea(Controller controller) {
-    String text = "\n\n\n\n\nIn Xanadu did Kubla Khan\nA stately pleasure-dome decree:\nWhere Alph, the sacred river, ran\nThrough caverns measureless to man\nDown to a sunless sea.";
+    String text = "Create your document here...";
     Font fontTextArea = new Font("Bernard MT Condensed", Font.PLAIN, 35);
     Color colorTextArea = Color.BLACK;
     textArea = new JTextArea(text);
@@ -360,21 +360,21 @@ public class Viewer {
   public String contentTextArea() {
     return textArea.getText();
   }
-    public void cut() {
-      textArea.cut();
-    }
+  public void cut() {
+    textArea.cut();
+  }
 
-    public void copy() {
-      textArea.copy();
-    }
+  public void copy() {
+    textArea.copy();
+  }
 
-    public void paste() {
-      textArea.paste();
-    }
+  public void paste() {
+    textArea.paste();
+  }
 
-    public void selectAll() {
-      textArea.selectAll();
-    }
+  public void selectAll() {
+    textArea.selectAll();
+  }
 
   private JToolBar createToolBar(Controller controller) {
       JToolBar toolBar = new JToolBar();
