@@ -1,30 +1,32 @@
-import javax.swing.JFrame;
-import javax.swing.JTextArea;
-import javax.swing.JScrollPane;
-import java.awt.Font;
-import java.awt.Color;
-import javax.swing.JMenuBar;
-import javax.swing.JMenu;
-import javax.swing.JMenuItem;
-import javax.swing.KeyStroke;
-import java.awt.event.KeyEvent;
-import java.awt.event.ActionEvent;
-import javax.swing.ImageIcon;
-import javax.swing.JSeparator;
-import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
-import java.io.File;
-import javax.swing.JToolBar;
-import javax.swing.JButton;
 import java.awt.BorderLayout;
-import javax.swing.JPanel;
-import javax.swing.JLabel;
-import javax.swing.BorderFactory;
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.File;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
+import javax.swing.JTextArea;
+import javax.swing.JToolBar;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.event.CaretListener;
-import javax.swing.SwingUtilities;
 import javax.swing.text.BadLocationException;
 
 
@@ -48,7 +50,7 @@ public class Viewer {
 
   private void createGUI(Controller controller) {
     JMenuBar menuBar = createJMenuBar(controller);
-    JScrollPane editorArea = createEditorArea();
+    JScrollPane editorArea = createEditorArea(controller);
     JToolBar toolBar = createToolBar(controller);  // ← создать тулбар
 
     JFrame frame = new JFrame("Stylepad MVC Pattern");
@@ -254,15 +256,60 @@ public class Viewer {
     return helpMenu;
   }
 
-  public JScrollPane createEditorArea() {
+  public JScrollPane createEditorArea(Controller controller) {
     String text = "\n\n\n\n\nIn Xanadu did Kubla Khan\nA stately pleasure-dome decree:\nWhere Alph, the sacred river, ran\nThrough caverns measureless to man\nDown to a sunless sea.";
     Font fontTextArea = new Font("Bernard MT Condensed", Font.PLAIN, 35);
     Color colorTextArea = Color.BLACK;
     textArea = new JTextArea(text);
     textArea.setFont(fontTextArea);
     textArea.setForeground(colorTextArea);
+    // context menu
+    JPopupMenu popupMenu = createContextMenu(controller);
+    textArea.setComponentPopupMenu(popupMenu);
+    textArea.addMouseListener(new MouseAdapter() {
+      @Override
+      public void mousePressed(MouseEvent e) {
+        if (e.isPopupTrigger()) {
+          popupMenu.show(e.getComponent(), e.getX(), e.getY());
+        }
+      }
+      @Override
+      public void mouseReleased(MouseEvent e) {
+        if (e.isPopupTrigger()) {
+          popupMenu.show(e.getComponent(), e.getX(), e.getY());
+        }
+      }
+    });
     JScrollPane scrollPane = new JScrollPane(textArea);
     return scrollPane;
+  }
+
+  private JPopupMenu createContextMenu(Controller controller) {
+    JPopupMenu popup = new JPopupMenu();
+
+    JMenuItem cut = new JMenuItem("Cut", new ImageIcon("images/cut.gif"));
+    cut.addActionListener(controller);
+    cut.setActionCommand("Cut");
+    popup.add(cut);
+
+    JMenuItem copy = new JMenuItem("Copy", new ImageIcon("images/copy.gif"));
+    copy.addActionListener(controller);
+    copy.setActionCommand("Copy");
+    popup.add(copy);
+
+    JMenuItem paste = new JMenuItem("Paste", new ImageIcon("images/past.gif"));
+    paste.addActionListener(controller);
+    paste.setActionCommand("Paste");
+    popup.add(paste);
+
+    popup.add(new JSeparator());
+
+    JMenuItem selectAll = new JMenuItem("Select all", new ImageIcon("images/marker.gif"));
+    selectAll.addActionListener(controller);
+    selectAll.setActionCommand("MarkerAll");
+    popup.add(selectAll);
+
+    return popup;
   }
 
   public File showFileDialog(String status) {
@@ -323,6 +370,10 @@ public class Viewer {
 
     public void paste() {
       textArea.paste();
+    }
+
+    public void selectAll() {
+      textArea.selectAll();
     }
 
   private JToolBar createToolBar(Controller controller) {
