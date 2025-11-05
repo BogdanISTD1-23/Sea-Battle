@@ -230,9 +230,44 @@ public class Viewer {
     viewJMenuItem.addActionListener(controller);
     viewJMenuItem.setActionCommand("Status Bar");
 
+
+    JMenu colorSubMenu = new JMenu("Color");
+
+    JMenuItem lightColor = new JMenuItem("Light");
+    lightColor.addActionListener(e -> {
+    textArea.setBackground(Color.WHITE);
+    textArea.setForeground(Color.BLACK);
+    });
+
+    JMenuItem darkColor = new JMenuItem("Dark");
+    darkColor.addActionListener(e -> {
+    textArea.setBackground(Color.DARK_GRAY);
+    textArea.setForeground(Color.WHITE);
+    });
+
+    JMenuItem blueColor = new JMenuItem("Blue");
+    blueColor.addActionListener(e -> {
+    textArea.setBackground(Color.BLUE);
+    textArea.setForeground(Color.WHITE);
+    });
+
+    JMenuItem redColor = new JMenuItem("Red");
+    redColor.addActionListener(e -> {
+    textArea.setBackground(Color.RED);
+    textArea.setForeground(Color.WHITE);
+    });
+
+    colorSubMenu.add(lightColor);
+    colorSubMenu.add(darkColor);
+    colorSubMenu.add(blueColor);
+    colorSubMenu.add(redColor);
+
+
     JMenu viewMenu = new JMenu("View");
     viewMenu.setMnemonic('V');
     viewMenu.add(viewJMenuItem);
+    viewMenu.add(new JSeparator());
+    viewMenu.add(colorSubMenu);
 
     return viewMenu;
   }
