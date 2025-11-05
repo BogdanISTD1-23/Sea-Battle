@@ -50,11 +50,13 @@ public class Viewer {
     JMenu fileMenu = createFileMenu(controller);
     JMenu editMenu = createEditMenu(controller);
     JMenu formatMenu = createFormatMenu(controller);
+    JMenu viewMenu = createViewMenu(controller);
 
     JMenuBar menuBar = new JMenuBar();
     menuBar.add(fileMenu);
     menuBar.add(editMenu);
     menuBar.add(formatMenu);
+    menuBar.add(viewMenu);
     return menuBar;
   }
 
@@ -177,6 +179,7 @@ public class Viewer {
     editMenu.add(timeJMenuItem);
 
     return editMenu;
+
   }
 
   private JMenu createFormatMenu(Controller controller) {
@@ -196,6 +199,19 @@ public class Viewer {
     formatMenu.add(textColorJMenuItem);
 
     return formatMenu;
+  }
+
+  private JMenu createViewMenu(Controller controller) {
+    JMenuItem viewJMenuItem = new JMenuItem("Status Bar", new ImageIcon("images/cut.gif"));
+    viewJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.SHIFT_MASK));
+    viewJMenuItem.addActionListener(controller);
+    viewJMenuItem.setActionCommand("Status Bar");
+
+    JMenu viewMenu = new JMenu("View");
+    viewMenu.setMnemonic('V');
+    viewMenu.add(viewJMenuItem);
+
+    return viewMenu;
   }
 
   public JScrollPane createEditorArea() {
