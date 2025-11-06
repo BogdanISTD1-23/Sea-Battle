@@ -34,7 +34,6 @@ import javax.swing.text.BadLocationException;
 
 
 public class Viewer {
-
   private JTextArea textArea;
   private JFileChooser fileChooser;
 
@@ -88,25 +87,25 @@ public class Viewer {
     JMenuItem newDocument = new JMenuItem("New", new ImageIcon("images/new.gif"));
     newDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, ActionEvent.CTRL_MASK));
     newDocument.addActionListener(controller);
-    newDocument.setActionCommand("New_Document");
+    newDocument.setActionCommand("NEW_DOCUMENT");
 
     JMenuItem openDocument = new JMenuItem("Open ...", new ImageIcon("images/open.gif"));
     openDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
     openDocument.addActionListener(controller);
-    openDocument.setActionCommand("Open_Document");
+    openDocument.setActionCommand("OPEN_DOCUMENT");
     JMenuItem saveDocument = new JMenuItem("Save", new ImageIcon("images/save.gif"));
     saveDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
     saveDocument.addActionListener(controller);
-    saveDocument.setActionCommand("Save_Document");
+    saveDocument.setActionCommand("SAVE_DOCUMENT");
 
     JMenuItem saveAsDocument = new JMenuItem("Save As ...", new ImageIcon("images/save_as.gif"));
     saveAsDocument.addActionListener(controller);
-    saveAsDocument.setActionCommand("Save_Document");
+    saveAsDocument.setActionCommand("SAVE_DOCUMENT");
 
     JMenuItem printDocument = new JMenuItem("Print ...", new ImageIcon("images/print.gif"));
     printDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
     printDocument.addActionListener(controller);
-    printDocument.setActionCommand("Print_Document");
+    printDocument.setActionCommand("PRINT_DOCUMENT");
 
     JMenuItem imageDocument = new JMenuItem("Open Image", new ImageIcon("images/wordSpace.gif"));
     imageDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_I, ActionEvent.CTRL_MASK));
