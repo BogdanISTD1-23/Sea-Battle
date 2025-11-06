@@ -682,6 +682,16 @@ public class Viewer {
       }
     });
 
+
+    textArea.addMouseWheelListener(e -> {
+      if (e.isControlDown()) {
+        int notches = e.getWheelRotation();
+        float currentSize = textArea.getFont().getSize2D();
+        float newSize = currentSize - notches * 2; 
+        applyZoom(newSize);
+      }
+    });
+
   }
 
 
