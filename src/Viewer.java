@@ -50,6 +50,8 @@ public class Viewer {
 
   private UndoManager undoManager;
 
+  private JDialog fontDialog;
+
   public Viewer() {
     Controller controller = new Controller(this);
     createGUI(controller);
@@ -250,13 +252,34 @@ public class Viewer {
   }
 
   public void showFontDialog() {
-    JDialog dialog = new JDialog(frame, "Font", true);
     int x = frame.getX();
     int y = frame.getY();
-    dialog.setSize(500, 500);
-    dialog.setLocation(x + 50, y + 50);
-    dialog.setLayout(null);
-    dialog.setVisible(true);
+
+    if (fontDialog == null) {
+      fontDialog = new JDialog(frame, "Font", true);
+
+      JButton buttonOk = new JButton("OK");
+      buttonOk.setBounds(250, 400, 100, 50);
+      buttonOk.addActionListener((event) -> {
+        Font fontTextArea = new Font("Arial", Font.PLAIN, 16);
+        textArea.setFont(fontTextArea);
+        fontDialog.setVisible(false);
+      });
+
+      JButton buttonCancel = new JButton("Cancel");
+      buttonCancel.addActionListener((event) -> {
+        fontDialog.setVisible(false);
+      });
+      buttonCancel.setBounds(370, 400, 100, 50);
+
+      fontDialog.setSize(500, 500);
+      fontDialog.setLayout(null);
+      fontDialog.add(buttonOk);
+      fontDialog.add(buttonCancel);
+      fontDialog.setResizable(false);
+    }
+    fontDialog.setLocation(x + 50, y + 50);
+    fontDialog.setVisible(true);
   }
 
   private JMenu createViewMenu(Controller controller) {
