@@ -600,6 +600,16 @@ public class Viewer {
     textArea.selectAll();
   }
 
+  public void updateTextColor(Color color) {
+    if (color != null) {
+      textArea.setForeground(color);
+    }
+  }
+
+  public Color getCurrentTextColor() {
+    return textArea.getForeground();
+  }
+
   private void addListeners() {
 
     textArea.getDocument().addDocumentListener(new DocumentListener() {

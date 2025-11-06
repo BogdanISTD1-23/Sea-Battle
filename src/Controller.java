@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
+import java.awt.Color;
+import javax.swing.JColorChooser;
 
 public class Controller implements ActionListener {
 
@@ -80,6 +82,18 @@ public class Controller implements ActionListener {
       viewer.requestExit();
     } else if(command.equals("Font")) {
       viewer.showFontDialog();
+    }
+
+    if (command.equals("Text Color")) {
+        Color newColor = JColorChooser.showDialog(
+            null,
+            "Choose Text Color",
+            viewer.getCurrentTextColor()
+        );
+
+        if (newColor != null) {
+            viewer.updateTextColor(newColor);
+        }
     }
   }
   private String openFile(File file) {
