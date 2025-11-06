@@ -31,6 +31,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.undo.UndoManager;
+import javax.swing.JDialog;
 
 
 public class Viewer {
@@ -246,6 +247,16 @@ public class Viewer {
     formatMenu.add(textColorJMenuItem);
 
     return formatMenu;
+  }
+
+  public void showFontDialog() {
+    JDialog dialog = new JDialog(frame, "Font", true);
+    int x = frame.getX();
+    int y = frame.getY();
+    dialog.setSize(500, 500);
+    dialog.setLocation(x + 50, y + 50);
+    dialog.setLayout(null);
+    dialog.setVisible(true);
   }
 
   private JMenu createViewMenu(Controller controller) {

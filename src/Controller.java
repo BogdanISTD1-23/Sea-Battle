@@ -78,6 +78,8 @@ public class Controller implements ActionListener {
       viewer.selectAll();
     } else if(command.equals("Exit")) {
       viewer.requestExit();
+    } else if(command.equals("Font")) {
+      viewer.showFontDialog();
     }
   }
   private String openFile(File file) {
