@@ -38,6 +38,10 @@ import javax.swing.JComboBox;
 import javax.swing.SwingConstants;
 import javax.swing.JComboBox;
 import java.awt.FlowLayout;
+import java.awt.GridBagLayout;
+import javax.swing.Box;
+import java.awt.Dimension;
+
 
 
 
@@ -370,41 +374,55 @@ public class Viewer {
   }
 
   private JPanel createFooter() {
-    JPanel footerPanel  = new JPanel(new GridLayout(1, 5));
-
-    statusLabel = new JLabel("Status: Ready");
-    fileNameLabel = new JLabel("File: New Document");
-    cursorLabel = new JLabel("Line: 1, Column: 1");
-    lengthLabel = new JLabel("Length: 0 chars");
-
-    statusLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-    fileNameLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-    cursorLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-    lengthLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-
-
-    JLabel zoomLabel = new JLabel("Zoom:");
-    String[] zoomOptions = {"25%", "50%", "75%", "100%", "125%", "150%", "200%"};
-    zoomCombo = new JComboBox<>(zoomOptions);
-    zoomCombo.setSelectedItem("100%");
-
-    JPanel zoomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
-    zoomPanel.add(zoomLabel);
-    zoomPanel.add(zoomCombo);
-    zoomPanel.setBackground(Color.LIGHT_GRAY);
-    zoomPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
-
-    footerPanel.add(statusLabel);
-    footerPanel.add(fileNameLabel);
-    footerPanel.add(cursorLabel);
-    footerPanel.add(lengthLabel);
-    footerPanel.add(zoomPanel);
-
+    JPanel footerPanel = new JPanel(new BorderLayout());
     footerPanel.setBackground(Color.LIGHT_GRAY);
     footerPanel.setBorder(BorderFactory.createEtchedBorder());
 
+    Font footerFont = new Font("Arial", Font.PLAIN, 12);
+
+    statusLabel = createLabel("Status: Ready", footerFont);
+    fileNameLabel = createLabel("File: New Document", footerFont);
+    cursorLabel = createLabel("Line: 1, Column: 1", footerFont);
+    lengthLabel = createLabel("Length: 0 chars", footerFont);
+
+    JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 2));
+    leftPanel.setBackground(Color.LIGHT_GRAY);
+    leftPanel.add(statusLabel);
+    leftPanel.add(fileNameLabel);
+    leftPanel.add(cursorLabel);
+    leftPanel.add(lengthLabel);
+
+    JLabel zoomLabel = new JLabel("Zoom:");
+    zoomLabel.setFont(footerFont);
+
+    String[] zoomOptions = {"25%", "50%", "75%", "100%", "125%", "150%", "200%"};
+    zoomCombo = new JComboBox<>(zoomOptions);
+    zoomCombo.setEditable(true);
+    zoomCombo.setSelectedItem("100%");
+    zoomCombo.setFont(footerFont);
+    zoomCombo.setPreferredSize(new Dimension(60, 22));
+    zoomCombo.setMaximumSize(new Dimension(60, 22));
+    zoomCombo.setMinimumSize(new Dimension(60, 22));
+
+    JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
+    rightPanel.setBackground(Color.LIGHT_GRAY);
+    rightPanel.add(zoomLabel);
+    rightPanel.add(zoomCombo);
+
+    footerPanel.add(leftPanel, BorderLayout.WEST);
+    footerPanel.add(rightPanel, BorderLayout.EAST);
+
     return footerPanel;
   }
+
+  private JLabel createLabel(String text, Font font) {
+    JLabel label = new JLabel(text);
+    label.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+    label.setFont(font);
+    return label;
+  }
+
+
 
   private JToolBar createToolBar(Controller controller) {
     JToolBar toolBar = new JToolBar();
@@ -657,7 +675,7 @@ public class Viewer {
         if (s.endsWith("%")) {
           try {
             int percent = Integer.parseInt(s.substring(0, s.length() - 1));
-            float newSize = 35 * percent / 100f; // расчет нового размера
+            float newSize = 35 * percent / 100f;
             applyZoom(newSize);
           } catch (NumberFormatException ignored) {}
         }
@@ -674,8 +692,13 @@ public class Viewer {
     Font newFont = textArea.getFont().deriveFont(newSize);
     SwingUtilities.invokeLater(() -> textArea.setFont(newFont));
 
-    baseFontSize = newSize; // синхронизация базового размера
-    int percent = Math.round(newSize / 35f * 100); // 35 — исходный размер
+    baseFontSize = newSize;
+    updateZoomComboExact(newSize);
+  }
+
+
+  private void updateZoomComboExact(float newSize) {
+    int percent = Math.round(newSize / 35f * 100);
     zoomCombo.setSelectedItem(percent + "%");
   }
 
