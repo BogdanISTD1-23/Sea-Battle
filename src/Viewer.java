@@ -36,6 +36,9 @@ import javax.swing.undo.UndoManager;
 import javax.swing.JDialog;
 import javax.swing.JComboBox;
 import javax.swing.SwingConstants;
+import javax.swing.JComboBox;
+import java.awt.FlowLayout;
+
 
 
 public class Viewer {
@@ -46,6 +49,7 @@ public class Viewer {
   private JLabel fileNameLabel;
   private JLabel cursorLabel;
   private JLabel lengthLabel;
+  private JComboBox<String> zoomCombo;
 
   private JFrame frame;
   private File currentFile;
@@ -365,7 +369,7 @@ public class Viewer {
   }
 
   private JPanel createFooter() {
-    JPanel footerPanel  = new JPanel(new GridLayout(1, 4));
+    JPanel footerPanel  = new JPanel(new GridLayout(1, 5));
 
     statusLabel = new JLabel("Status: Ready");
     fileNameLabel = new JLabel("File: New Document");
@@ -377,10 +381,23 @@ public class Viewer {
     cursorLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
     lengthLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
 
+
+    JLabel zoomLabel = new JLabel("Zoom:");
+    String[] zoomOptions = {"50%", "75%", "100%", "125%", "150%", "200%"};
+    zoomCombo = new JComboBox<>(zoomOptions);
+    zoomCombo.setSelectedItem("100%");
+
+    JPanel zoomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
+    zoomPanel.add(zoomLabel);
+    zoomPanel.add(zoomCombo);
+    zoomPanel.setBackground(Color.LIGHT_GRAY);
+    zoomPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
+
     footerPanel.add(statusLabel);
     footerPanel.add(fileNameLabel);
     footerPanel.add(cursorLabel);
     footerPanel.add(lengthLabel);
+    footerPanel.add(zoomPanel);
 
     footerPanel.setBackground(Color.LIGHT_GRAY);
     footerPanel.setBorder(BorderFactory.createEtchedBorder());
