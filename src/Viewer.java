@@ -32,9 +32,6 @@ import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 
 
-
-
-
 public class Viewer {
   private JTextArea textArea;
   private JFileChooser fileChooser;
@@ -303,34 +300,6 @@ public class Viewer {
     return helpMenu;
   }
 
-  public JScrollPane createEditorArea(Controller controller) {
-    String text = "Create your document here...";
-    Font fontTextArea = new Font("Bernard MT Condensed", Font.PLAIN, 35);
-    Color colorTextArea = Color.BLACK;
-    textArea = new JTextArea(text);
-    textArea.setFont(fontTextArea);
-    textArea.setForeground(colorTextArea);
-    // context menu
-    JPopupMenu popupMenu = createContextMenu(controller);
-    textArea.setComponentPopupMenu(popupMenu);
-    textArea.addMouseListener(new MouseAdapter() {
-      @Override
-      public void mousePressed(MouseEvent e) {
-        if (e.isPopupTrigger()) {
-          popupMenu.show(e.getComponent(), e.getX(), e.getY());
-        }
-      }
-      @Override
-      public void mouseReleased(MouseEvent e) {
-        if (e.isPopupTrigger()) {
-          popupMenu.show(e.getComponent(), e.getX(), e.getY());
-        }
-      }
-    });
-    JScrollPane scrollPane = new JScrollPane(textArea);
-    return scrollPane;
-  }
-
   private JPopupMenu createContextMenu(Controller controller) {
     JPopupMenu popup = new JPopupMenu();
 
@@ -359,92 +328,29 @@ public class Viewer {
     return popup;
   }
 
-  public File showFileDialog(String status) {
+  private JPanel createFooter() {
+    JPanel footerPanel  = new JPanel(new GridLayout(1, 4));
 
-    if(fileChooser == null) {
-      fileChooser = new JFileChooser();
-    }
-    int returnValue = -1;
+    statusLabel = new JLabel("Status: Ready");
+    fileNameLabel = new JLabel("File: New Document");
+    cursorLabel = new JLabel("Line: 1, Column: 1");
+    lengthLabel = new JLabel("Length: 0 chars");
 
-    if(status.equals("Open")) {
-      returnValue = fileChooser.showOpenDialog(null);
-    } else if(status.equals("Save")) {
-      returnValue = fileChooser.showSaveDialog(null);
-    }
+    statusLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+    fileNameLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+    cursorLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+    lengthLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
 
-    if (returnValue == JFileChooser.APPROVE_OPTION) {
-      File file = fileChooser.getSelectedFile();
-      return file;
-    }
-    return null;
-  }
+    footerPanel.add(statusLabel);
+    footerPanel.add(fileNameLabel);
+    footerPanel.add(cursorLabel);
+    footerPanel.add(lengthLabel);
 
-  public boolean showNewDocumentDialog() {
-    String[] options = {"Yes", "No", "Cancel"};
+    footerPanel.setBackground(Color.LIGHT_GRAY);
+    footerPanel.setBorder(BorderFactory.createEtchedBorder());
 
-    int answer = JOptionPane.showOptionDialog(null,
-    "Would you like to save "
-    + "into file?",
-    "New Document",
-    JOptionPane.YES_NO_CANCEL_OPTION,
-    JOptionPane.QUESTION_MESSAGE,
-    null,
-    options,
-    options[2]);
-
-    if(answer == 0) {
-      return true;
-    } else if(answer == 1) {
-      textArea.setText("");
-    }
-    return false;
-  }
-
-  public void update(String text) {
-    textArea.setText(text);
-    inMemoryBuffer = text;
-    modified = false;
-    markSaved();
-  }
-
-  public String contentTextArea() {
-    return textArea.getText();
-  }
-  public File getCurrentFile() {
-    return currentFile;
-  }
-
-  public void setCurrentFile(File file) {
-    this.currentFile = file;
-    if (file != null) {
-      setFileNameLabel(file.getName());
-    } else {
-      setFileNameLabel("New Document");
-    }
-  }
-
-  public boolean hasUnsavedChanges() {
-    return modified;
-  }
-
-  public String getInMemoryBuffer() {
-    return inMemoryBuffer;
-  }
-  public void cut() {
-    textArea.cut();
-  }
-
-  public void copy() {
-    textArea.copy();
-  }
-
-  public void paste() {
-    textArea.paste();
-  }
-
-  public void selectAll() {
-    textArea.selectAll();
-  }
+    return footerPanel;
+}
 
   private JToolBar createToolBar(Controller controller) {
       JToolBar toolBar = new JToolBar();
@@ -504,33 +410,124 @@ public class Viewer {
       return toolBar;
   }
 
-  private JPanel createFooter() {
-    JPanel footerPanel  = new JPanel(new GridLayout(1, 4));
+  public JScrollPane createEditorArea(Controller controller) {
+    String text = "Create your document here...";
+    Font fontTextArea = new Font("Bernard MT Condensed", Font.PLAIN, 35);
+    Color colorTextArea = Color.BLACK;
+    textArea = new JTextArea(text);
+    textArea.setFont(fontTextArea);
+    textArea.setForeground(colorTextArea);
+    // context menu
+    JPopupMenu popupMenu = createContextMenu(controller);
+    textArea.setComponentPopupMenu(popupMenu);
+    textArea.addMouseListener(new MouseAdapter() {
+      @Override
+      public void mousePressed(MouseEvent e) {
+        if (e.isPopupTrigger()) {
+          popupMenu.show(e.getComponent(), e.getX(), e.getY());
+        }
+      }
+      @Override
+      public void mouseReleased(MouseEvent e) {
+        if (e.isPopupTrigger()) {
+          popupMenu.show(e.getComponent(), e.getX(), e.getY());
+        }
+      }
+    });
+    JScrollPane scrollPane = new JScrollPane(textArea);
+    return scrollPane;
+  }
 
-    statusLabel = new JLabel("Status: Ready");
-    fileNameLabel = new JLabel("File: New Document");
-    cursorLabel = new JLabel("Line: 1, Column: 1");
-    lengthLabel = new JLabel("Length: 0 chars");
+  public File showFileDialog(String status) {
 
-    statusLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-    fileNameLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-    cursorLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-    lengthLabel.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+    if(fileChooser == null) {
+      fileChooser = new JFileChooser();
+    }
+    int returnValue = -1;
 
-    footerPanel.add(statusLabel);
-    footerPanel.add(fileNameLabel);
-    footerPanel.add(cursorLabel);
-    footerPanel.add(lengthLabel);
+    if(status.equals("Open")) {
+      returnValue = fileChooser.showOpenDialog(null);
+    } else if(status.equals("Save")) {
+      returnValue = fileChooser.showSaveDialog(null);
+    }
 
-    footerPanel.setBackground(Color.LIGHT_GRAY);
-    footerPanel.setBorder(BorderFactory.createEtchedBorder());
+    if (returnValue == JFileChooser.APPROVE_OPTION) {
+      File file = fileChooser.getSelectedFile();
+      return file;
+    }
+    return null;
+  }
 
-    return footerPanel;
-}
+  public boolean showNewDocumentDialog() {
+    String[] options = {"Yes", "No", "Cancel"};
 
+    int answer = JOptionPane.showOptionDialog(null,
+    "Would you like to save "
+    + "into file?",
+    "New Document",
+    JOptionPane.YES_NO_CANCEL_OPTION,
+    JOptionPane.QUESTION_MESSAGE,
+    null,
+    options,
+    options[2]);
 
+    if(answer == 0) {
+      return true;
+    } else if(answer == 1) {
+      textArea.setText("");
+    }
+    return false;
+  }
 
-private void addListeners() {
+  public void update(String text) {
+    textArea.setText(text);
+    inMemoryBuffer = text;
+    modified = false;
+    markSaved();
+  }
+
+  public String contentTextArea() {
+    return textArea.getText();
+  }
+
+  public File getCurrentFile() {
+    return currentFile;
+  }
+
+  public void setCurrentFile(File file) {
+    this.currentFile = file;
+    if (file != null) {
+      setFileNameLabel(file.getName());
+    } else {
+      setFileNameLabel("New Document");
+    }
+  }
+
+  public boolean hasUnsavedChanges() {
+    return modified;
+  }
+
+  public String getInMemoryBuffer() {
+    return inMemoryBuffer;
+  }
+
+  public void cut() {
+    textArea.cut();
+  }
+
+  public void copy() {
+    textArea.copy();
+  }
+
+  public void paste() {
+    textArea.paste();
+  }
+
+  public void selectAll() {
+    textArea.selectAll();
+  }
+
+  private void addListeners() {
 
     textArea.getDocument().addDocumentListener(new DocumentListener() {
         @Override
@@ -565,29 +562,29 @@ private void addListeners() {
     });
 }
 
-private void updateLength() {
-    int length = textArea.getText().length();
-    SwingUtilities.invokeLater(() ->
-        lengthLabel.setText("Length: " + length + " chars")
-    );
-}
+  private void updateLength() {
+      int length = textArea.getText().length();
+      SwingUtilities.invokeLater(() ->
+          lengthLabel.setText("Length: " + length + " chars")
+      );
+  }
 
-private void setStatus(String text) {
-    SwingUtilities.invokeLater(() ->
-        statusLabel.setText("Status: " + text)
-    );
-}
+  private void setStatus(String text) {
+      SwingUtilities.invokeLater(() ->
+          statusLabel.setText("Status: " + text)
+      );
+  }
 
-private void setCursorPosition(int line, int column) {
-    SwingUtilities.invokeLater(() ->
-        cursorLabel.setText("Line: " + line + ", Column: " + column)
-    );
-}
+  private void setCursorPosition(int line, int column) {
+      SwingUtilities.invokeLater(() ->
+          cursorLabel.setText("Line: " + line + ", Column: " + column)
+      );
+  }
 
-public void markSaved() {
-    setStatus("Saved");
-    modified = false;
-}
+  public void markSaved() {
+      setStatus("Saved");
+      modified = false;
+  }
 
   private void setFileNameLabel(String name) {
     SwingUtilities.invokeLater(() ->
@@ -635,5 +632,4 @@ public void markSaved() {
   public void requestExit() {
     handleExit();
   }
-
 }
