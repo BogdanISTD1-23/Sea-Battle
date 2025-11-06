@@ -4,6 +4,8 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
@@ -42,6 +44,11 @@ public class Viewer {
   private JLabel cursorLabel;
   private JLabel lengthLabel;
 
+  private JFrame frame;
+  private File currentFile;
+  private String inMemoryBuffer = "";
+  private boolean modified = false;
+
   public Viewer() {
     Controller controller = new Controller(this);
     createGUI(controller);
@@ -52,16 +59,22 @@ public class Viewer {
     JScrollPane editorArea = createEditorArea(controller);
     JToolBar toolBar = createToolBar(controller);  // ← создать тулбар
 
-    JFrame frame = new JFrame("Stylepad MVC Pattern");
+    frame = new JFrame("Stylepad MVC Pattern");
     frame.setSize(800, 800);
     frame.setLocation(500, 150);
     frame.setLayout(new BorderLayout());
     frame.setJMenuBar(menuBar);
     frame.add(toolBar, BorderLayout.NORTH);
-    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
     frame.add(editorArea, BorderLayout.CENTER);  // ← исправить: editorArea, а не scrollPane
     frame.add(createFooter(), BorderLayout.SOUTH);
     addListeners();
+    frame.addWindowListener(new WindowAdapter() {
+      @Override
+      public void windowClosing(WindowEvent e) {
+        handleExit();
+      }
+    });
     frame.setVisible(true);
 }
 
@@ -100,7 +113,7 @@ public class Viewer {
 
     JMenuItem saveAsDocument = new JMenuItem("Save As ...", new ImageIcon("images/save_as.gif"));
     saveAsDocument.addActionListener(controller);
-    saveAsDocument.setActionCommand("SAVE_DOCUMENT");
+    saveAsDocument.setActionCommand("SAVE_AS_DOCUMENT");
 
     JMenuItem printDocument = new JMenuItem("Print ...", new ImageIcon("images/print.gif"));
     printDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
@@ -389,10 +402,33 @@ public class Viewer {
 
   public void update(String text) {
     textArea.setText(text);
+    inMemoryBuffer = text;
+    modified = false;
+    markSaved();
   }
 
   public String contentTextArea() {
     return textArea.getText();
+  }
+  public File getCurrentFile() {
+    return currentFile;
+  }
+
+  public void setCurrentFile(File file) {
+    this.currentFile = file;
+    if (file != null) {
+      setFileNameLabel(file.getName());
+    } else {
+      setFileNameLabel("New Document");
+    }
+  }
+
+  public boolean hasUnsavedChanges() {
+    return modified;
+  }
+
+  public String getInMemoryBuffer() {
+    return inMemoryBuffer;
   }
   public void cut() {
     textArea.cut();
@@ -511,6 +547,8 @@ private void addListeners() {
         }
         private void onDocumentChanged() {
             updateLength();
+            inMemoryBuffer = textArea.getText();
+            modified = true;
             setStatus("Modified");
         }
     });
@@ -548,7 +586,54 @@ private void setCursorPosition(int line, int column) {
 
 public void markSaved() {
     setStatus("Saved");
+    modified = false;
 }
 
+  private void setFileNameLabel(String name) {
+    SwingUtilities.invokeLater(() ->
+      fileNameLabel.setText("File: " + name)
+    );
+  }
+
+  private void handleExit() {
+    if (hasUnsavedChanges()) {
+      File fileToSave = currentFile;
+      if (fileToSave == null) {
+        fileToSave = showFileDialog("Save");
+      }
+      if (fileToSave != null) {
+        boolean ok = writeToFile(fileToSave, inMemoryBuffer);
+        if (ok) {
+          setCurrentFile(fileToSave);
+          markSaved();
+        }
+      }
+    }
+    if (frame != null) {
+      frame.dispose();
+    }
+    System.exit(0);
+  }
+
+  private boolean writeToFile(File file, String text) {
+    java.io.PrintWriter out = null;
+    try {
+      out = new java.io.PrintWriter(new java.io.FileWriter(file));
+      out.println(text);
+      out.flush();
+      return true;
+    } catch (java.io.IOException ioe) {
+      System.out.println(ioe);
+      return false;
+    } finally {
+      if (out != null) {
+        out.close();
+      }
+    }
+  }
+
+  public void requestExit() {
+    handleExit();
+  }
 
 }

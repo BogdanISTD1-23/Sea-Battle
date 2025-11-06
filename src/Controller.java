@@ -41,17 +41,31 @@ public class Controller implements ActionListener {
         String contentFile = openFile(file);
         if(contentFile != null) {
           viewer.update(contentFile);
+          viewer.setCurrentFile(file);
+          viewer.markSaved();
         }
       }
     } else if(command.equals("SAVE_DOCUMENT")) {
+      File file = viewer.getCurrentFile();
+      if(file == null) {
+        file = viewer.showFileDialog("Save");
+      }
+      if(file != null) {
+        String text = viewer.contentTextArea();
+        boolean savedFlag = saveToFile(file, text);
+        if(savedFlag) {
+          viewer.setCurrentFile(file);
+          viewer.markSaved();
+        }
+      }
+    } else if(command.equals("SAVE_AS_DOCUMENT")) {
       File file = viewer.showFileDialog("Save");
       if(file != null) {
         String text = viewer.contentTextArea();
         boolean savedFlag = saveToFile(file, text);
         if(savedFlag) {
-          System.out.println();
-        } else {
-          System.out.println();
+          viewer.setCurrentFile(file);
+          viewer.markSaved();
         }
       }
     } else if(command.equalsIgnoreCase("Cut")) {
@@ -62,6 +76,8 @@ public class Controller implements ActionListener {
       viewer.paste();
     } else if(command.equalsIgnoreCase("MarkerAll")) {
       viewer.selectAll();
+    } else if(command.equals("Exit")) {
+      viewer.requestExit();
     }
   }
   private String openFile(File file) {
