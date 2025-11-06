@@ -50,6 +50,7 @@ public class Viewer {
   private JLabel cursorLabel;
   private JLabel lengthLabel;
   private JComboBox<String> zoomCombo;
+  private float baseFontSize = 35;
 
   private JFrame frame;
   private File currentFile;
@@ -90,7 +91,7 @@ public class Viewer {
       }
     });
     frame.setVisible(true);
-}
+  }
 
   private JMenuBar createJMenuBar(Controller controller) {
 
@@ -284,26 +285,26 @@ public class Viewer {
 
     JMenuItem lightColor = new JMenuItem("Light");
     lightColor.addActionListener(e -> {
-    textArea.setBackground(Color.WHITE);
-    textArea.setForeground(Color.BLACK);
+      textArea.setBackground(Color.WHITE);
+      textArea.setForeground(Color.BLACK);
     });
 
     JMenuItem darkColor = new JMenuItem("Dark");
     darkColor.addActionListener(e -> {
-    textArea.setBackground(Color.DARK_GRAY);
-    textArea.setForeground(Color.WHITE);
+      textArea.setBackground(Color.DARK_GRAY);
+      textArea.setForeground(Color.WHITE);
     });
 
     JMenuItem blueColor = new JMenuItem("Blue");
     blueColor.addActionListener(e -> {
-    textArea.setBackground(Color.BLUE);
-    textArea.setForeground(Color.WHITE);
+      textArea.setBackground(Color.BLUE);
+      textArea.setForeground(Color.WHITE);
     });
 
     JMenuItem redColor = new JMenuItem("Red");
     redColor.addActionListener(e -> {
-    textArea.setBackground(Color.RED);
-    textArea.setForeground(Color.WHITE);
+      textArea.setBackground(Color.RED);
+      textArea.setForeground(Color.WHITE);
     });
 
     colorSubMenu.add(lightColor);
@@ -383,7 +384,7 @@ public class Viewer {
 
 
     JLabel zoomLabel = new JLabel("Zoom:");
-    String[] zoomOptions = {"50%", "75%", "100%", "125%", "150%", "200%"};
+    String[] zoomOptions = {"25%", "50%", "75%", "100%", "125%", "150%", "200%"};
     zoomCombo = new JComboBox<>(zoomOptions);
     zoomCombo.setSelectedItem("100%");
 
@@ -403,64 +404,64 @@ public class Viewer {
     footerPanel.setBorder(BorderFactory.createEtchedBorder());
 
     return footerPanel;
-}
+  }
 
   private JToolBar createToolBar(Controller controller) {
-      JToolBar toolBar = new JToolBar();
+    JToolBar toolBar = new JToolBar();
 
 
-      JButton newButton = new JButton(new ImageIcon("images/new.gif"));
-      newButton.setToolTipText("New Document");
-      newButton.setActionCommand("NEW_DOCUMENT"); // совпадает с меню
-      newButton.addActionListener(controller);
-      toolBar.add(newButton);
+    JButton newButton = new JButton(new ImageIcon("images/new.gif"));
+    newButton.setToolTipText("New Document");
+    newButton.setActionCommand("NEW_DOCUMENT"); // совпадает с меню
+    newButton.addActionListener(controller);
+    toolBar.add(newButton);
 
 
-      JButton openButton = new JButton(new ImageIcon("images/open.gif"));
-      openButton.setToolTipText("Open File");
-      openButton.setActionCommand("OPEN_DOCUMENT"); // совпадает с меню
-      openButton.addActionListener(controller);
-      toolBar.add(openButton);
+    JButton openButton = new JButton(new ImageIcon("images/open.gif"));
+    openButton.setToolTipText("Open File");
+    openButton.setActionCommand("OPEN_DOCUMENT"); // совпадает с меню
+    openButton.addActionListener(controller);
+    toolBar.add(openButton);
 
 
-      JButton saveButton = new JButton(new ImageIcon("images/save.gif"));
-      saveButton.setToolTipText("Save File");
-      saveButton.setActionCommand("SAVE_DOCUMENT"); // совпадает с меню
-      saveButton.addActionListener(controller);
-      toolBar.add(saveButton);
+    JButton saveButton = new JButton(new ImageIcon("images/save.gif"));
+    saveButton.setToolTipText("Save File");
+    saveButton.setActionCommand("SAVE_DOCUMENT"); // совпадает с меню
+    saveButton.addActionListener(controller);
+    toolBar.add(saveButton);
 
 
-      JButton printButton = new JButton(new ImageIcon("images/print.gif"));
-      printButton.setToolTipText("Print Document");
-      printButton.setActionCommand("PRINT_DOCUMENT"); // совпадает с меню
-      printButton.addActionListener(controller);
-      toolBar.add(printButton);
+    JButton printButton = new JButton(new ImageIcon("images/print.gif"));
+    printButton.setToolTipText("Print Document");
+    printButton.setActionCommand("PRINT_DOCUMENT"); // совпадает с меню
+    printButton.addActionListener(controller);
+    toolBar.add(printButton);
 
 
-      toolBar.addSeparator();
+    toolBar.addSeparator();
 
 
-      JButton cutButton = new JButton(new ImageIcon("images/cut.gif"));
-      cutButton.setToolTipText("Cut");
-      cutButton.setActionCommand("CUT");
-      cutButton.addActionListener(controller);
-      toolBar.add(cutButton);
+    JButton cutButton = new JButton(new ImageIcon("images/cut.gif"));
+    cutButton.setToolTipText("Cut");
+    cutButton.setActionCommand("CUT");
+    cutButton.addActionListener(controller);
+    toolBar.add(cutButton);
 
 
-      JButton copyButton = new JButton(new ImageIcon("images/copy.gif"));
-      copyButton.setToolTipText("Copy");
-      copyButton.setActionCommand("COPY");
-      copyButton.addActionListener(controller);
-      toolBar.add(copyButton);
+    JButton copyButton = new JButton(new ImageIcon("images/copy.gif"));
+    copyButton.setToolTipText("Copy");
+    copyButton.setActionCommand("COPY");
+    copyButton.addActionListener(controller);
+    toolBar.add(copyButton);
 
 
-      JButton pasteButton = new JButton(new ImageIcon("images/past.gif"));
-      pasteButton.setToolTipText("Paste");
-      pasteButton.setActionCommand("PASTE");
-      pasteButton.addActionListener(controller);
-      toolBar.add(pasteButton);
+    JButton pasteButton = new JButton(new ImageIcon("images/past.gif"));
+    pasteButton.setToolTipText("Paste");
+    pasteButton.setActionCommand("PASTE");
+    pasteButton.addActionListener(controller);
+    toolBar.add(pasteButton);
 
-      return toolBar;
+    return toolBar;
   }
 
   public JScrollPane createEditorArea(Controller controller) {
@@ -517,14 +518,14 @@ public class Viewer {
 
   public File showFileDialog(String status) {
 
-    if(fileChooser == null) {
+    if (fileChooser == null) {
       fileChooser = new JFileChooser();
     }
     int returnValue = -1;
 
-    if(status.equals("Open")) {
+    if (status.equals("Open")) {
       returnValue = fileChooser.showOpenDialog(null);
-    } else if(status.equals("Save")) {
+    } else if (status.equals("Save")) {
       returnValue = fileChooser.showSaveDialog(null);
     }
 
@@ -539,18 +540,18 @@ public class Viewer {
     String[] options = {"Yes", "No", "Cancel"};
 
     int answer = JOptionPane.showOptionDialog(null,
-    "Would you like to save "
-    + "into file?",
-    "New Document",
-    JOptionPane.YES_NO_CANCEL_OPTION,
-    JOptionPane.QUESTION_MESSAGE,
-    null,
-    options,
-    options[2]);
+                 "Would you like to save "
+                 + "into file?",
+                 "New Document",
+                 JOptionPane.YES_NO_CANCEL_OPTION,
+                 JOptionPane.QUESTION_MESSAGE,
+                 null,
+                 options,
+                 options[2]);
 
-    if(answer == 0) {
+    if (answer == 0) {
       return true;
-    } else if(answer == 1) {
+    } else if (answer == 1) {
       textArea.setText("");
     }
     return false;
@@ -617,66 +618,95 @@ public class Viewer {
   private void addListeners() {
 
     textArea.getDocument().addDocumentListener(new DocumentListener() {
-        @Override
-        public void insertUpdate(DocumentEvent e) {
-            onDocumentChanged();
-        }
-        @Override
-        public void removeUpdate(DocumentEvent e) {
-            onDocumentChanged();
-        }
-        @Override
-        public void changedUpdate(DocumentEvent e) {
-            onDocumentChanged();
-        }
-        private void onDocumentChanged() {
-            updateLength();
-            inMemoryBuffer = textArea.getText();
-            modified = true;
-            setStatus("Modified");
-        }
+      @Override
+      public void insertUpdate(DocumentEvent e) {
+        onDocumentChanged();
+      }
+      @Override
+      public void removeUpdate(DocumentEvent e) {
+        onDocumentChanged();
+      }
+      @Override
+      public void changedUpdate(DocumentEvent e) {
+        onDocumentChanged();
+      }
+      private void onDocumentChanged() {
+        updateLength();
+        inMemoryBuffer = textArea.getText();
+        modified = true;
+        setStatus("Modified");
+      }
     });
 
     textArea.addCaretListener(event -> {
-        int caretPos = event.getDot();
-        try {
-            int line = textArea.getLineOfOffset(caretPos) + 1;
-            int column = caretPos - textArea.getLineStartOffset(line - 1) + 1;
-            setCursorPosition(line, column);
-        } catch (BadLocationException ex) {
-            setCursorPosition(1, 1);
-        }
+      int caretPos = event.getDot();
+      try {
+        int line = textArea.getLineOfOffset(caretPos) + 1;
+        int column = caretPos - textArea.getLineStartOffset(line - 1) + 1;
+        setCursorPosition(line, column);
+      } catch (BadLocationException ex) {
+        setCursorPosition(1, 1);
+      }
     });
-}
+
+
+    zoomCombo.addActionListener(evt -> {
+      Object sel = zoomCombo.getSelectedItem();
+      if (sel != null) {
+        String s = sel.toString().trim();
+        if (s.endsWith("%")) {
+          try {
+            int percent = Integer.parseInt(s.substring(0, s.length() - 1));
+            float newSize = 35 * percent / 100f; // расчет нового размера
+            applyZoom(newSize);
+          } catch (NumberFormatException ignored) {}
+        }
+      }
+    });
+
+  }
+
+
+  private void applyZoom(float newSize) {
+    if (newSize < 8) newSize = 8;
+    if (newSize > 200) newSize = 200;
+
+    Font newFont = textArea.getFont().deriveFont(newSize);
+    SwingUtilities.invokeLater(() -> textArea.setFont(newFont));
+
+    baseFontSize = newSize; // синхронизация базового размера
+    int percent = Math.round(newSize / 35f * 100); // 35 — исходный размер
+    zoomCombo.setSelectedItem(percent + "%");
+  }
 
   private void updateLength() {
-      int length = textArea.getText().length();
-      SwingUtilities.invokeLater(() ->
-          lengthLabel.setText("Length: " + length + " chars")
-      );
+    int length = textArea.getText().length();
+    SwingUtilities.invokeLater(() ->
+                               lengthLabel.setText("Length: " + length + " chars")
+                              );
   }
 
   private void setStatus(String text) {
-      SwingUtilities.invokeLater(() ->
-          statusLabel.setText("Status: " + text)
-      );
+    SwingUtilities.invokeLater(() ->
+                               statusLabel.setText("Status: " + text)
+                              );
   }
 
   private void setCursorPosition(int line, int column) {
-      SwingUtilities.invokeLater(() ->
-          cursorLabel.setText("Line: " + line + ", Column: " + column)
-      );
+    SwingUtilities.invokeLater(() ->
+                               cursorLabel.setText("Line: " + line + ", Column: " + column)
+                              );
   }
 
   public void markSaved() {
-      setStatus("Saved");
-      modified = false;
+    setStatus("Saved");
+    modified = false;
   }
 
   private void setFileNameLabel(String name) {
     SwingUtilities.invokeLater(() ->
-      fileNameLabel.setText("File: " + name)
-    );
+                               fileNameLabel.setText("File: " + name)
+                              );
   }
 
   private void handleExit() {
