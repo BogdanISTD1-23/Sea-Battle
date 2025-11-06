@@ -672,22 +672,24 @@ public class Viewer {
       Object sel = zoomCombo.getSelectedItem();
       if (sel != null) {
         String s = sel.toString().trim();
-        if (s.endsWith("%")) {
-          try {
-            int percent = Integer.parseInt(s.substring(0, s.length() - 1));
+        s = s.replace("%", "");
+        try {
+          int percent = Integer.parseInt(s);
+          if (percent > 0 && percent <= 200) {
             float newSize = 35 * percent / 100f;
             applyZoom(newSize);
-          } catch (NumberFormatException ignored) {}
-        }
+          }
+        } catch (NumberFormatException ignored) {}
       }
     });
+
 
 
     textArea.addMouseWheelListener(e -> {
       if (e.isControlDown()) {
         int notches = e.getWheelRotation();
         float currentSize = textArea.getFont().getSize2D();
-        float newSize = currentSize - notches * 2; 
+        float newSize = currentSize - notches * 2;
         applyZoom(newSize);
       }
     });
