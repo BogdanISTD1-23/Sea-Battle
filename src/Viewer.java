@@ -30,6 +30,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
+import javax.swing.undo.UndoManager;
 
 
 public class Viewer {
@@ -45,6 +46,8 @@ public class Viewer {
   private File currentFile;
   private String inMemoryBuffer = "";
   private boolean modified = false;
+
+  private UndoManager undoManager;
 
   public Viewer() {
     Controller controller = new Controller(this);
@@ -151,6 +154,16 @@ public class Viewer {
   }
 
   private JMenu createEditMenu(Controller controller) {
+    JMenuItem undoJMenuItem = new JMenuItem("Undo", new ImageIcon("images/undo.gif"));
+    undoJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, ActionEvent.CTRL_MASK));
+    undoJMenuItem.addActionListener((event) -> undo());
+    undoJMenuItem.setActionCommand("Undo");
+
+    JMenuItem redoJMenuItem = new JMenuItem("Redo", new ImageIcon("images/redo.gif"));
+    redoJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Y, ActionEvent.CTRL_MASK));
+    redoJMenuItem.addActionListener((event) -> redo());
+    redoJMenuItem.setActionCommand("Redo");
+
     JMenuItem cutJMenuItem = new JMenuItem("Cut", new ImageIcon("images/cut.gif"));
     cutJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, ActionEvent.CTRL_MASK));
     cutJMenuItem.addActionListener(controller);
@@ -197,6 +210,8 @@ public class Viewer {
     timeJMenuItem.setActionCommand("Time_and_date");
 
     JMenu editMenu = new JMenu("Edit");
+    editMenu.add(undoJMenuItem);
+    editMenu.add(redoJMenuItem);
     editMenu.setMnemonic('E');
     editMenu.add(cutJMenuItem);
     editMenu.add(copyJMenuItem);
@@ -417,6 +432,10 @@ public class Viewer {
     textArea = new JTextArea(text);
     textArea.setFont(fontTextArea);
     textArea.setForeground(colorTextArea);
+
+    undoManager = new UndoManager();
+    textArea.getDocument().addUndoableEditListener(undoManager);
+
     // context menu
     JPopupMenu popupMenu = createContextMenu(controller);
     textArea.setComponentPopupMenu(popupMenu);
@@ -436,6 +455,26 @@ public class Viewer {
     });
     JScrollPane scrollPane = new JScrollPane(textArea);
     return scrollPane;
+  }
+
+  public boolean canUndo() {
+    return undoManager.canUndo();
+  }
+
+  public void undo() {
+    if (canUndo()) {
+      undoManager.undo();
+    }
+  }
+
+  public boolean canRedo() {
+    return undoManager.canRedo();
+  }
+
+  public void redo() {
+    if (canRedo()) {
+      undoManager.redo();
+    }
   }
 
   public File showFileDialog(String status) {
