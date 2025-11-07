@@ -7,6 +7,7 @@ public class ActionCommands {
   public static final String OPEN_DOCUMENT = "OPEN_DOCUMENT";
   public static final String SAVE_DOCUMENT = "SAVE_DOCUMENT";
   public static final String SAVE_DOCUMENT_AS = "SAVE_DOCUMENT_AS";
+  public static final String TEST_DOCUMENT = "TEST_DOCUMENT";
   public static final String PRINT_DOCUMENT = "PRINT_DOCUMENT";
   public static final String OPEN_IMAGE = "OPEN_IMAGE";
   public static final String EXIT = "EXIT";
