@@ -239,12 +239,12 @@ public class Viewer {
   }
 
   private JMenu createFormatMenu(Controller controller) {
-    JMenuItem fontJMenuItem = new JMenuItem("Font", new ImageIcon("images/cut.gif"));
+    JMenuItem fontJMenuItem = new JMenuItem("Font", new ImageIcon("images/font.gif"));
     fontJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     fontJMenuItem.addActionListener(event -> fontDialog.showFontDialog());
     fontJMenuItem.setActionCommand("Font");
 
-    JMenuItem textColorJMenuItem = new JMenuItem("Text Color", new ImageIcon("images/copy.gif"));
+    JMenuItem textColorJMenuItem = new JMenuItem("Text Color", new ImageIcon("images/color.gif"));
     textColorJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     textColorJMenuItem.addActionListener(controller);
     textColorJMenuItem.setActionCommand("Text Color");
@@ -270,7 +270,7 @@ public class Viewer {
   // }
 
   private JMenu createViewMenu(Controller controller) {
-    JMenuItem viewJMenuItem = new JMenuItem("Status Bar", new ImageIcon("images/cut.gif"));
+    JMenuItem viewJMenuItem = new JMenuItem("Status Bar", new ImageIcon("images/status_bar.gif"));
     viewJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     viewJMenuItem.addActionListener(controller);
     viewJMenuItem.setActionCommand("Status Bar");
@@ -318,15 +318,15 @@ public class Viewer {
   }
 
   private JMenu createHelpMenu(Controller controller) {
-    JMenuItem viewHelpJMenuItem = new JMenuItem("View Help", new ImageIcon("images/cut.gif"));
+    JMenuItem viewHelpJMenuItem = new JMenuItem("View Help", new ImageIcon("images/help.gif"));
     viewHelpJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     viewHelpJMenuItem.addActionListener(controller);
     viewHelpJMenuItem.setActionCommand("Font");
 
-    JMenuItem aboutJMenuItem = new JMenuItem("About", new ImageIcon("images/copy.gif"));
+    JMenuItem aboutJMenuItem = new JMenuItem("About", new ImageIcon("images/about.gif"));
     aboutJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     aboutJMenuItem.addActionListener(controller);
-    aboutJMenuItem.setActionCommand("Text Color");
+    aboutJMenuItem.setActionCommand("About");
 
     JMenu helpMenu = new JMenu("Help");
     helpMenu.setMnemonic('H');
@@ -412,8 +412,6 @@ public class Viewer {
     label.setFont(font);
     return label;
   }
-
-
 
   private JToolBar createToolBar(Controller controller) {
     JToolBar toolBar = new JToolBar();
@@ -658,7 +656,6 @@ public class Viewer {
       }
     });
 
-
     zoomCombo.addActionListener(evt -> {
       Object sel = zoomCombo.getSelectedItem();
       if (sel != null) {
@@ -674,8 +671,6 @@ public class Viewer {
       }
     });
 
-
-
     textArea.addMouseWheelListener(e -> {
       if (e.isControlDown()) {
         int notches = e.getWheelRotation();
@@ -687,7 +682,6 @@ public class Viewer {
 
   }
 
-
   private void applyZoom(float newSize) {
     if (newSize < 8) newSize = 8;
     if (newSize > 200) newSize = 200;
@@ -698,7 +692,6 @@ public class Viewer {
     // baseFontSize = newSize;
     updateZoomComboExact(newSize);
   }
-
 
   private void updateZoomComboExact(float newSize) {
     int percent = Math.round(newSize / 35f * 100);
