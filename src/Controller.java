@@ -80,8 +80,6 @@ public class Controller implements ActionListener {
       viewer.selectAll();
     } else if(command.equals("Exit")) {
       viewer.requestExit();
-    } else if(command.equals("Font")) {
-      viewer.showFontDialog();
     }
 
     if (command.equals("Text Color")) {

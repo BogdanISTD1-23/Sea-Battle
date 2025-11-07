@@ -54,7 +54,7 @@ public class Viewer {
 
   private UndoManager undoManager;
 
-  private JDialog fontDialog;
+  private FontDialog fontDialog;
 
   public Viewer() {
     Controller controller = new Controller(this);
@@ -67,6 +67,9 @@ public class Viewer {
     JToolBar toolBar = createToolBar(controller);  // ← создать тулбар
 
     frame = new JFrame("Stylepad MVC Pattern");
+
+    fontDialog = new FontDialog(frame, textArea);
+
     frame.setSize(800, 800);
     frame.setLocation(500, 150);
     frame.setLayout(new BorderLayout());
@@ -233,13 +236,12 @@ public class Viewer {
     editMenu.add(timeJMenuItem);
 
     return editMenu;
-
   }
 
   private JMenu createFormatMenu(Controller controller) {
     JMenuItem fontJMenuItem = new JMenuItem("Font", new ImageIcon("images/cut.gif"));
     fontJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, ActionEvent.SHIFT_MASK));
-    fontJMenuItem.addActionListener(controller);
+    fontJMenuItem.addActionListener(event -> fontDialog.showFontDialog());
     fontJMenuItem.setActionCommand("Font");
 
     JMenuItem textColorJMenuItem = new JMenuItem("Text Color", new ImageIcon("images/copy.gif"));
@@ -253,85 +255,6 @@ public class Viewer {
     formatMenu.add(textColorJMenuItem);
 
     return formatMenu;
-  }
-
-  public void showFontDialog() {
-    int x = frame.getX();
-    int y = frame.getY();
-
-    if (fontDialog == null) {
-      fontDialog = new JDialog(frame, "Font", true);
-      fontDialog.setLayout(new BorderLayout(10, 10));
-      fontDialog.setSize(500, 500);
-      fontDialog.setResizable(false);
-
-      JPanel selectionPanel = new JPanel(new GridLayout(3, 2, 10, 10));
-
-      selectionPanel.add(new JLabel("Font:"));
-      GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
-      String[] fontNames = ge.getAvailableFontFamilyNames();
-      JComboBox<String> fontComboBox = new JComboBox<>(fontNames);
-      selectionPanel.add(fontComboBox);
-
-      selectionPanel.add(new JLabel("Style:"));
-      String[] styles = {"Plain", "Bold", "Italic", "Bold Italic"};
-      JComboBox<String> styleComboBox = new JComboBox<>(styles);
-      selectionPanel.add(styleComboBox);
-
-      selectionPanel.add(new JLabel("Size:"));
-      Integer[] sizes = new Integer[20];
-      for (int i = 0; i < sizes.length; i++) {
-        sizes[i] = 8 + i * 2;
-      }
-      JComboBox<Integer> sizeComboBox = new JComboBox<>(sizes);
-      sizeComboBox.setEditable(true);
-      selectionPanel.add(sizeComboBox);
-
-      fontDialog.add(selectionPanel, BorderLayout.NORTH);
-
-      JLabel previewLabel = new JLabel("Sample Text", SwingConstants.CENTER);
-      previewLabel.setPreferredSize(new Dimension(300, 100));
-      fontDialog.add(previewLabel, BorderLayout.CENTER);
-
-      JPanel buttonPanel = new JPanel();
-      JButton buttonOk = new JButton("OK");
-      JButton buttonCancel = new JButton("Cancel");
-      buttonPanel.add(buttonOk);
-      buttonPanel.add(buttonCancel);
-      fontDialog.add(buttonPanel, BorderLayout.SOUTH);
-
-      java.awt.event.ActionListener updatePreview = (event) -> {
-        String fontName = (String) fontComboBox.getSelectedItem();
-        int style = styleComboBox.getSelectedIndex();
-        int size = parseFontSize(sizeComboBox.getEditor().getItem());
-        Font font = new Font(fontName, style, size);
-        previewLabel.setFont(font);
-      };
-
-      fontComboBox.addActionListener(updatePreview);
-      styleComboBox.addActionListener(updatePreview);
-      sizeComboBox.addActionListener(updatePreview);
-
-      buttonOk.addActionListener((event) -> {
-        String fontName = (String) fontComboBox.getSelectedItem();
-        int style = styleComboBox.getSelectedIndex();
-        int size = parseFontSize(sizeComboBox.getEditor().getItem());
-        Font font = new Font(fontName, style, size);
-        textArea.setFont(font);
-        fontDialog.setVisible(false);
-      });
-
-      buttonCancel.addActionListener((event) -> fontDialog.setVisible(false));
-
-      Font currentFont = textArea.getFont();
-      fontComboBox.setSelectedItem(currentFont.getFamily());
-      styleComboBox.setSelectedIndex(currentFont.getStyle());
-      sizeComboBox.setSelectedItem(currentFont.getSize());
-      previewLabel.setFont(currentFont);
-    }
-
-    fontDialog.setLocation(x + 50, y + 50);
-    fontDialog.setVisible(true);
   }
 
   private int parseFontSize(Object sizeInput) {
