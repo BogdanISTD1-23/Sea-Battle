@@ -774,4 +774,61 @@ public class Viewer {
     String timestamp = LocalDateTime.now().format(formatter);
     textArea.setText(text + timestamp);
   }
+
+  /**
+   * Initiates the printing process.
+   * 
+   * Flow:
+   * 1. Get content, font, color from text area
+   * 2. Create a PrintDocument (implements Printable interface)
+   * 3. Get a PrinterJob from the system
+   * 4. Tell PrinterJob to use our PrintDocument
+   * 5. Show print dialog to user
+   * 6. If user clicks OK, start printing
+   *    - PrinterJob will call printDoc.print() for each page
+   *    - Our PrintDocument.draws each page when asked
+   */
+  public void printDocument() {
+    try {
+      // Step 1: Gather what we want to print
+      String content = textArea.getText();
+      Font font = textArea.getFont();
+      java.awt.Color textColor = textArea.getForeground();
+      java.awt.Image image = null; // Can be extended to support images later
+      
+      // Step 2: Create an object that knows how to draw pages
+      PrintDocument printDoc = new PrintDocument(content, font, image, textColor);
+      
+      // Step 3: Get the system's printer job
+      java.awt.print.PrinterJob job = java.awt.print.PrinterJob.getPrinterJob();
+      
+      // Step 4: Tell the printer job to use our PrintDocument
+      // This connects our drawing code to the printer
+      job.setPrintable(printDoc);
+      
+      // Step 5: Show the standard print dialog (user can select printer, pages, etc.)
+      boolean doPrint = job.printDialog();
+      
+      // Step 6: If user clicked OK, start printing
+      if (doPrint) {
+        // This triggers the printing process:
+        // - Java will call printDoc.print(g, pageFormat, 0) for page 0
+        // - Then printDoc.print(g, pageFormat, 1) for page 1
+        // - And so on, until we return NO_SUCH_PAGE
+        job.print();
+        setStatus("Printing...");
+      }
+    } catch (java.awt.print.PrinterException ex) {
+      // Handle any printing errors (printer offline, out of paper, etc.)
+      JOptionPane.showMessageDialog(frame,
+          "Error printing document: " + ex.getMessage(),
+          "Print Error",
+          JOptionPane.ERROR_MESSAGE);
+      setStatus("Print Error");
+    }
+  }
+
+  public Font getCurrentFont() {
+    return textArea.getFont();
+  }
 }

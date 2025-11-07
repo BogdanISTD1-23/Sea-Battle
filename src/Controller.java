@@ -82,6 +82,8 @@ public class Controller implements ActionListener {
       viewer.requestExit();
     } else if(command.equals(ActionCommands.TIMESTAMP)) {
       viewer.appendTimestamp();
+    } else if(command.equals(ActionCommands.PRINT_DOCUMENT)) {
+      viewer.printDocument();
     }
 
     if (command.equals(ActionCommands.TEXT_COLOR)) {
