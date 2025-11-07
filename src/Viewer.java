@@ -1,14 +1,12 @@
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
-import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.GraphicsEnvironment;
 import java.awt.Dimension;
 import java.io.File;
 import javax.swing.BorderFactory;
@@ -33,14 +31,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.undo.UndoManager;
-import javax.swing.JDialog;
-import javax.swing.JComboBox;
-import javax.swing.SwingConstants;
 import javax.swing.JComboBox;
 import java.awt.FlowLayout;
-import java.awt.GridBagLayout;
-import javax.swing.Box;
-import java.awt.Dimension;
 
 
 
@@ -54,7 +46,6 @@ public class Viewer {
   private JLabel cursorLabel;
   private JLabel lengthLabel;
   private JComboBox<String> zoomCombo;
-  private float baseFontSize = 35;
 
   private JFrame frame;
   private File currentFile;
@@ -249,12 +240,12 @@ public class Viewer {
 
   private JMenu createFormatMenu(Controller controller) {
     JMenuItem fontJMenuItem = new JMenuItem("Font", new ImageIcon("images/cut.gif"));
-    fontJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, ActionEvent.SHIFT_MASK));
+    fontJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     fontJMenuItem.addActionListener(event -> fontDialog.showFontDialog());
     fontJMenuItem.setActionCommand("Font");
 
     JMenuItem textColorJMenuItem = new JMenuItem("Text Color", new ImageIcon("images/copy.gif"));
-    textColorJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, ActionEvent.SHIFT_MASK));
+    textColorJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     textColorJMenuItem.addActionListener(controller);
     textColorJMenuItem.setActionCommand("Text Color");
 
@@ -266,21 +257,21 @@ public class Viewer {
     return formatMenu;
   }
 
-  private int parseFontSize(Object sizeInput) {
-    int defaultFontSize = 12;
-    try {
-      if (sizeInput instanceof Integer) {
-        return (Integer) sizeInput;
-      }
-      return Integer.parseInt(sizeInput.toString().trim());
-    } catch (NumberFormatException e) {
-      return defaultFontSize;
-    }
-  }
+  // private int parseFontSize(Object sizeInput) {
+  //   int defaultFontSize = 12;
+  //   try {
+  //     if (sizeInput instanceof Integer) {
+  //       return (Integer) sizeInput;
+  //     }
+  //     return Integer.parseInt(sizeInput.toString().trim());
+  //   } catch (NumberFormatException e) {
+  //     return defaultFontSize;
+  //   }
+  // }
 
   private JMenu createViewMenu(Controller controller) {
     JMenuItem viewJMenuItem = new JMenuItem("Status Bar", new ImageIcon("images/cut.gif"));
-    viewJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.SHIFT_MASK));
+    viewJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     viewJMenuItem.addActionListener(controller);
     viewJMenuItem.setActionCommand("Status Bar");
 
@@ -328,12 +319,12 @@ public class Viewer {
 
   private JMenu createHelpMenu(Controller controller) {
     JMenuItem viewHelpJMenuItem = new JMenuItem("View Help", new ImageIcon("images/cut.gif"));
-    viewHelpJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.SHIFT_MASK));
+    viewHelpJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     viewHelpJMenuItem.addActionListener(controller);
     viewHelpJMenuItem.setActionCommand("Font");
 
     JMenuItem aboutJMenuItem = new JMenuItem("About", new ImageIcon("images/copy.gif"));
-    aboutJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, ActionEvent.SHIFT_MASK));
+    aboutJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     aboutJMenuItem.addActionListener(controller);
     aboutJMenuItem.setActionCommand("Text Color");
 
@@ -704,7 +695,7 @@ public class Viewer {
     Font newFont = textArea.getFont().deriveFont(newSize);
     SwingUtilities.invokeLater(() -> textArea.setFont(newFont));
 
-    baseFontSize = newSize;
+    // baseFontSize = newSize;
     updateZoomComboExact(newSize);
   }
 
