@@ -22,7 +22,7 @@ public class Controller implements ActionListener {
   public void actionPerformed(ActionEvent event) {
     String command = event.getActionCommand();
 
-    if(command.equals("NEW_DOCUMENT")) {
+    if(command.equals(ActionCommands.NEW_DOCUMENT)) {
       boolean flag = viewer.showNewDocumentDialog();
       if(flag) {
         File file = viewer.showFileDialog("Save");
@@ -37,7 +37,7 @@ public class Controller implements ActionListener {
         }
       }
 
-    } else if(command.equals("OPEN_DOCUMENT")) {
+    } else if(command.equals(ActionCommands.OPEN_DOCUMENT)) {
       File file = viewer.showFileDialog("Open");
       if(file != null) {
         String contentFile = openFile(file);
@@ -47,7 +47,7 @@ public class Controller implements ActionListener {
           viewer.markSaved();
         }
       }
-    } else if(command.equals("SAVE_DOCUMENT")) {
+    } else if(command.equals(ActionCommands.SAVE_DOCUMENT)) {
       File file = viewer.getCurrentFile();
       if(file == null) {
         file = viewer.showFileDialog("Save");
@@ -60,7 +60,7 @@ public class Controller implements ActionListener {
           viewer.markSaved();
         }
       }
-    } else if(command.equals("SAVE_AS_DOCUMENT")) {
+    } else if(command.equals(ActionCommands.SAVE_DOCUMENT_AS)) {
       File file = viewer.showFileDialog("Save");
       if(file != null) {
         String text = viewer.contentTextArea();
@@ -70,19 +70,21 @@ public class Controller implements ActionListener {
           viewer.markSaved();
         }
       }
-    } else if(command.equalsIgnoreCase("Cut")) {
+    } else if(command.equals(ActionCommands.CUT)) {
       viewer.cut();
-    } else if(command.equalsIgnoreCase("Copy")) {
+    } else if(command.equals(ActionCommands.COPY)) {
       viewer.copy();
-    } else if(command.equalsIgnoreCase("Paste")) {
+    } else if(command.equals(ActionCommands.PASTE)) {
       viewer.paste();
-    } else if(command.equalsIgnoreCase("MarkerAll")) {
+    } else if(command.equals(ActionCommands.SELECT_ALL)) {
       viewer.selectAll();
-    } else if(command.equals("Exit")) {
+    } else if(command.equals(ActionCommands.EXIT)) {
       viewer.requestExit();
+    } else if(command.equals(ActionCommands.TIMESTAMP)) {
+
     }
 
-    if (command.equals("Text Color")) {
+    if (command.equals(ActionCommands.TEXT_COLOR)) {
         Color newColor = JColorChooser.showDialog(
             null,
             "Choose Text Color",
@@ -94,6 +96,7 @@ public class Controller implements ActionListener {
         }
     }
   }
+  
   private String openFile(File file) {
 
     BufferedReader in = null;
