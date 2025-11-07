@@ -81,7 +81,7 @@ public class Controller implements ActionListener {
     } else if(command.equals(ActionCommands.EXIT)) {
       viewer.requestExit();
     } else if(command.equals(ActionCommands.TIMESTAMP)) {
-
+      viewer.appendTimestamp();
     }
 
     if (command.equals(ActionCommands.TEXT_COLOR)) {
@@ -96,7 +96,7 @@ public class Controller implements ActionListener {
         }
     }
   }
-  
+
   private String openFile(File file) {
 
     BufferedReader in = null;

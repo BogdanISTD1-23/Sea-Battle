@@ -33,8 +33,8 @@ import javax.swing.text.BadLocationException;
 import javax.swing.undo.UndoManager;
 import javax.swing.JComboBox;
 import java.awt.FlowLayout;
-
-
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 
 public class Viewer {
@@ -766,5 +766,12 @@ public class Viewer {
 
   public void requestExit() {
     handleExit();
+  }
+
+  public void appendTimestamp() {
+    String text = textArea.getText();
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    String timestamp = LocalDateTime.now().format(formatter);
+    textArea.setText(text + timestamp);
   }
 }
