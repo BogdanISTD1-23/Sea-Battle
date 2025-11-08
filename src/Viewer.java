@@ -262,7 +262,7 @@ public class Viewer {
     formatMenu.add(new JSeparator());
     formatMenu.add(wrapItem);
 
-    
+
 
     return formatMenu;
   }
@@ -482,7 +482,7 @@ public class Viewer {
 
   public JScrollPane createEditorArea(Controller controller) {
     String text = "Create your document here...";
-    Font fontTextArea = new Font("Bernard MT Condensed", Font.PLAIN, 35);
+    Font fontTextArea = new Font("Arial", Font.PLAIN, 22);
     Color colorTextArea = Color.BLACK;
     textArea = new JTextArea(text);
     textArea.setFont(fontTextArea);
