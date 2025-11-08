@@ -35,6 +35,7 @@ import javax.swing.JComboBox;
 import java.awt.FlowLayout;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import javax.swing.JCheckBoxMenuItem;
 
 
 public class Viewer {
@@ -249,10 +250,19 @@ public class Viewer {
     textColorJMenuItem.addActionListener(controller);
     textColorJMenuItem.setActionCommand(ActionCommands.TEXT_COLOR);
 
+    JCheckBoxMenuItem wrapItem = new JCheckBoxMenuItem("Word Wrap");
+    wrapItem.setSelected(true);
+    wrapItem.addActionListener(controller);
+    wrapItem.setActionCommand(ActionCommands.WORD_WRAP);
+
     JMenu formatMenu = new JMenu("Format");
     formatMenu.setMnemonic('F');
     formatMenu.add(fontJMenuItem);
     formatMenu.add(textColorJMenuItem);
+    formatMenu.add(new JSeparator());
+    formatMenu.add(wrapItem);
+
+    
 
     return formatMenu;
   }
@@ -478,6 +488,9 @@ public class Viewer {
     textArea.setFont(fontTextArea);
     textArea.setForeground(colorTextArea);
 
+    textArea.setLineWrap(true);
+    textArea.setWrapStyleWord(true);
+
     undoManager = new UndoManager();
     textArea.getDocument().addUndoableEditListener(undoManager);
 
@@ -501,6 +514,12 @@ public class Viewer {
     JScrollPane scrollPane = new JScrollPane(textArea);
     return scrollPane;
   }
+
+  public void setWordWrap(boolean enabled) {
+    textArea.setLineWrap(enabled);
+    textArea.setWrapStyleWord(enabled);
+  }
+
 
   public boolean canUndo() {
     return undoManager.canUndo();
@@ -777,7 +796,7 @@ public class Viewer {
 
   /**
    * Initiates the printing process.
-   * 
+   *
    * Flow:
    * 1. Get content, font, color from text area
    * 2. Create a PrintDocument (implements Printable interface)
@@ -795,20 +814,20 @@ public class Viewer {
       Font font = textArea.getFont();
       java.awt.Color textColor = textArea.getForeground();
       java.awt.Image image = null; // Can be extended to support images later
-      
+
       // Step 2: Create an object that knows how to draw pages
       PrintDocument printDoc = new PrintDocument(content, font, image, textColor);
-      
+
       // Step 3: Get the system's printer job
       java.awt.print.PrinterJob job = java.awt.print.PrinterJob.getPrinterJob();
-      
+
       // Step 4: Tell the printer job to use our PrintDocument
       // This connects our drawing code to the printer
       job.setPrintable(printDoc);
-      
+
       // Step 5: Show the standard print dialog (user can select printer, pages, etc.)
       boolean doPrint = job.printDialog();
-      
+
       // Step 6: If user clicked OK, start printing
       if (doPrint) {
         // This triggers the printing process:
