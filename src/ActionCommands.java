@@ -22,4 +22,5 @@ public class ActionCommands {
   public static final String TEXT_COLOR = "TEXT_COLOR";
   public static final String STATUS_BAR = "STATUS_BAR";
   public static final String ABOUT = "ABOUT";
+  public static final String WORD_WRAP = "WORD_WRAP";
 }
