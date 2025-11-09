@@ -257,4 +257,13 @@ public class SearchAndReplaceService {
     dialog.add(content);
     return dialog;
   }
+
+  private int findFrom(int start) {
+    if (lastQuery == null || lastQuery.isEmpty()) {
+      return -1;
+    }
+    String document = getDocumentSource();
+    String query = getProcessedQuery();
+    return indexOf(document, query, start);
+  }
 }
