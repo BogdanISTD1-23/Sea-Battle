@@ -76,6 +76,10 @@ public class Controller implements ActionListener {
       viewer.paste();
     } else if(command.equalsIgnoreCase("MarkerAll")) {
       viewer.selectAll();
+    } else if(command.equals("Find") || command.equals("Find_more")) {
+      viewer.showFindDialog();
+    } else if(command.equals("Replace")){
+      viewer.showReplaceDialog();
     } else if(command.equals("Exit")) {
       viewer.requestExit();
     }
