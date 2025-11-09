@@ -266,4 +266,15 @@ public class SearchAndReplaceService {
     String query = getProcessedQuery();
     return indexOf(document, query, start);
   }
+
+  private int indexOf(String document, String query, int start) {
+    int index = document.indexOf(query, start);
+    while (index >= 0) {
+      if (!wholeWords || isWholeWord(document, index, query.length())) {
+        return index;
+      }
+      index = document.indexOf(query, index + 1);
+    }
+    return -1;
+  }
 }
