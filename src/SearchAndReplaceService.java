@@ -292,4 +292,9 @@ public class SearchAndReplaceService {
     }
     return true;
   }
+  private void select(int start, int length) {
+    textComponent.requestFocus();
+    textComponent.setCaretPosition(start);
+    textComponent.moveCaretPosition(start + length);
+  }
 }
