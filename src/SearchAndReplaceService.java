@@ -113,4 +113,73 @@ public class SearchAndReplaceService {
     dialog.add(content);
     return dialog;
   }
+
+  private void updateOptions(JTextField queryField, JCheckBox caseBox, JCheckBox wholeBox) {
+    lastQuery = queryField.getText();
+    caseSensitive = caseBox.isSelected();
+    wholeWords = wholeBox.isSelected();
+    lastPosition = textComponent.getSelectedText() != null ? textComponent.getSelectionStart() : textComponent.getCaretPosition();
+  }
+
+  private boolean findFirst() {
+    lastPosition = 0;
+    return findNext();
+  }
+
+  private boolean findNext() {
+    int start = Math.max(lastPosition, 0);
+    int index = findFrom(start);
+    if (index < 0 && start > 0) {
+      index = findFrom(0);
+    }
+    if (index >= 0) {
+      select(index, lastQuery.length());
+      lastPosition = index + lastQuery.length();
+      return true;
+    }
+    return false;
+  }
+
+  private boolean findPrevious() {
+    int caret = textComponent.getSelectionStart();
+    if (caret < 0) {
+      caret = textComponent.getCaretPosition();
+    }
+
+    String document = getDocumentSource();
+    String query = getProcessedQuery();
+
+    int found = -1;
+    int pos = 0;
+    while (true) {
+      pos = indexOf(document, query, pos);
+      if (pos == -1 || pos >= caret) {
+        break;
+      }
+      found = pos;
+      pos++;
+    }
+
+    if (found >= 0) {
+      select(found, lastQuery.length());
+      lastPosition = found;
+      return true;
+    }
+
+    pos = 0;
+    while (true) {
+      pos = indexOf(document, query, pos);
+      if (pos == -1) {
+        break;
+      }
+      found = pos;
+      pos++;
+    }
+    if (found >= 0) {
+      select(found, lastQuery.length());
+      lastPosition = found;
+      return true;
+    }
+    return false;
+  }
 }
