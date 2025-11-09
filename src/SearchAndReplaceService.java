@@ -314,7 +314,7 @@ public class SearchAndReplaceService {
       showError("Cannot replace text: " + e.getMessage());
     }
   }
-  
+
   private int replaceAll(String replacement) {
     if (lastQuery == null || lastQuery.isEmpty()) {
       return 0;
@@ -342,5 +342,20 @@ public class SearchAndReplaceService {
       textComponent.setText(result.toString());
     }
     return count;
+  }
+  private String getDocumentSource() {
+    String text = textComponent.getText();
+    return caseSensitive ? text : text.toLowerCase();
+  }
+
+  private String getProcessedQuery() {
+    return caseSensitive ? lastQuery : lastQuery.toLowerCase();
+  }
+  private void showNotFound(JDialog dialog) {
+    JOptionPane.showMessageDialog(dialog, "Text not found");
+  }
+
+  private void showError(String message) {
+    JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.ERROR_MESSAGE);
   }
 }
