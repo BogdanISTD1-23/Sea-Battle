@@ -277,4 +277,19 @@ public class SearchAndReplaceService {
     }
     return -1;
   }
+  private boolean isWholeWord(String document, int index, int length) {
+    if (index > 0) {
+      char before = document.charAt(index - 1);
+      if (Character.isLetterOrDigit(before) || before == '_') {
+        return false;
+      }
+    }
+    if (index + length < document.length()) {
+      char after = document.charAt(index + length);
+      if (Character.isLetterOrDigit(after) || after == '_') {
+        return false;
+      }
+    }
+    return true;
+  }
 }
