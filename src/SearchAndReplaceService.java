@@ -297,4 +297,21 @@ public class SearchAndReplaceService {
     textComponent.setCaretPosition(start);
     textComponent.moveCaretPosition(start + length);
   }
+  private void replaceSelection(String replacement) {
+    if (replacement == null) {
+      replacement = "";
+    }
+    try {
+      if (textComponent.getSelectedText() == null) {
+        return;
+      }
+      int start = textComponent.getSelectionStart();
+      int end = textComponent.getSelectionEnd();
+      textComponent.getDocument().remove(start, end - start);
+      textComponent.getDocument().insertString(start, replacement, null);
+      textComponent.setCaretPosition(start + replacement.length());
+    } catch (BadLocationException e) {
+      showError("Cannot replace text: " + e.getMessage());
+    }
+  }
 }
