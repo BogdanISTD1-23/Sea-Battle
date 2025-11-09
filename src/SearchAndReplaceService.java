@@ -314,4 +314,33 @@ public class SearchAndReplaceService {
       showError("Cannot replace text: " + e.getMessage());
     }
   }
+  
+  private int replaceAll(String replacement) {
+    if (lastQuery == null || lastQuery.isEmpty()) {
+      return 0;
+    }
+    String document = textComponent.getText();
+    String processedDoc = caseSensitive ? document : document.toLowerCase();
+    String query = getProcessedQuery();
+
+    StringBuilder result = new StringBuilder(document);
+    int count = 0;
+    int offset = 0;
+
+    while (true) {
+      int index = indexOf(processedDoc, query, offset);
+      if (index < 0) {
+        break;
+      }
+      result.replace(index, index + lastQuery.length(), replacement);
+      processedDoc = caseSensitive ? result.toString() : result.toString().toLowerCase();
+      offset = index + replacement.length();
+      count++;
+    }
+
+    if (count > 0) {
+      textComponent.setText(result.toString());
+    }
+    return count;
+  }
 }
