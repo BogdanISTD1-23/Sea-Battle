@@ -8,8 +8,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
-import java.awt.Color;
-import javax.swing.JColorChooser;
 import javax.swing.JCheckBoxMenuItem;
 
 public class Controller implements ActionListener {
@@ -85,22 +83,14 @@ public class Controller implements ActionListener {
       viewer.appendTimestamp();
     } else if(command.equals(ActionCommands.PRINT_DOCUMENT)) {
       viewer.printDocument();
-    }else if (command.equals(ActionCommands.WORD_WRAP)) {
-    JCheckBoxMenuItem item = (JCheckBoxMenuItem) event.getSource();
-    viewer.setWordWrap(item.isSelected());
+    } else if (command.equals(ActionCommands.WORD_WRAP)) {
+      JCheckBoxMenuItem item = (JCheckBoxMenuItem) event.getSource();
+      viewer.setWordWrap(item.isSelected());
     }
 
 
     if (command.equals(ActionCommands.TEXT_COLOR)) {
-        Color newColor = JColorChooser.showDialog(
-            null,
-            "Choose Text Color",
-            viewer.getCurrentTextColor()
-        );
 
-        if (newColor != null) {
-            viewer.updateTextColor(newColor);
-        }
     }
   }
 
