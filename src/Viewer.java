@@ -632,6 +632,10 @@ public class Viewer {
     textArea.selectAll();
   }
 
+  public void showTextColorDialog() {
+    textColorDialog.showColorDialog();
+  }
+
   private void addListeners() {
 
     textArea.getDocument().addDocumentListener(new DocumentListener() {

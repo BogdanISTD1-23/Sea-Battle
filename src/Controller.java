@@ -90,7 +90,7 @@ public class Controller implements ActionListener {
 
 
     if (command.equals(ActionCommands.TEXT_COLOR)) {
-
+        viewer.showTextColorDialog();
     }
   }
 
