@@ -45,6 +45,7 @@ public class Viewer {
   private File currentFile;
   private String inMemoryBuffer = "";
   private boolean modified = false;
+  private SearchAndReplaceService searchService;
 
   public Viewer() {
     Controller controller = new Controller(this);
@@ -73,6 +74,7 @@ public class Viewer {
       }
     });
     frame.setVisible(true);
+    searchService = new SearchAndReplaceService(frame, textArea);
 }
 
   private JMenuBar createJMenuBar(Controller controller) {
@@ -181,6 +183,11 @@ public class Viewer {
     findMoreJMenuItem.addActionListener(controller);
     findMoreJMenuItem.setActionCommand("Find_more");
 
+    JMenuItem replaceJMenuItem = new JMenuItem("Replace...", new ImageIcon("images/find.gif"));
+    replaceJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK));
+    replaceJMenuItem.addActionListener(controller);
+    replaceJMenuItem.setActionCommand("Replace");
+
     JMenuItem goJMenuItem = new JMenuItem("Go", new ImageIcon("images/go.gif"));
     goJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_G, ActionEvent.CTRL_MASK));
     goJMenuItem.addActionListener(controller);
@@ -205,6 +212,7 @@ public class Viewer {
     editMenu.add(new JSeparator());
     editMenu.add(findJMenuItem);
     editMenu.add(findMoreJMenuItem);
+    editMenu.add(replaceJMenuItem);
     editMenu.add(goJMenuItem);
     editMenu.add(new JSeparator());
     editMenu.add(markerAllJMenuItem);
@@ -525,6 +533,18 @@ public class Viewer {
 
   public void selectAll() {
     textArea.selectAll();
+  }
+
+  public void showFindDialog() {
+    if (searchService != null) {
+      searchService.showFindDialog();
+    }
+  }
+
+  public void showReplaceDialog() {
+    if (searchService != null) {
+      searchService.showReplaceDialog();
+    }
   }
 
   private void addListeners() {
