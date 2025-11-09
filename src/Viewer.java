@@ -52,6 +52,7 @@ public class Viewer {
   private File currentFile;
   private String inMemoryBuffer = "";
   private boolean modified = false;
+  private SearchAndReplaceService searchService;
 
   private UndoManager undoManager;
 
@@ -89,7 +90,12 @@ public class Viewer {
       }
     });
     frame.setVisible(true);
+<<<<<<< HEAD
   }
+=======
+    searchService = new SearchAndReplaceService(frame, textArea);
+}
+>>>>>>> findAndReplace
 
   private JMenuBar createJMenuBar(Controller controller) {
 
@@ -207,6 +213,11 @@ public class Viewer {
     findMoreJMenuItem.addActionListener(controller);
     findMoreJMenuItem.setActionCommand(ActionCommands.FIND_MORE);
 
+    JMenuItem replaceJMenuItem = new JMenuItem("Replace...", new ImageIcon("images/find.gif"));
+    replaceJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK));
+    replaceJMenuItem.addActionListener(controller);
+    replaceJMenuItem.setActionCommand("Replace");
+
     JMenuItem goJMenuItem = new JMenuItem("Go", new ImageIcon("images/go.gif"));
     goJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_G, ActionEvent.CTRL_MASK));
     goJMenuItem.addActionListener(controller);
@@ -233,6 +244,7 @@ public class Viewer {
     editMenu.add(new JSeparator());
     editMenu.add(findJMenuItem);
     editMenu.add(findMoreJMenuItem);
+    editMenu.add(replaceJMenuItem);
     editMenu.add(goJMenuItem);
     editMenu.add(new JSeparator());
     editMenu.add(markerAllJMenuItem);
@@ -634,6 +646,17 @@ public class Viewer {
 
   public void showTextColorDialog() {
     textColorDialog.showColorDialog();
+
+  public void showFindDialog() {
+    if (searchService != null) {
+      searchService.showFindDialog();
+    }
+  }
+
+  public void showReplaceDialog() {
+    if (searchService != null) {
+      searchService.showReplaceDialog();
+    }
   }
 
   private void addListeners() {
