@@ -44,3 +44,73 @@ public class SearchAndReplaceService {
     }
     replaceDialog.setVisible(true);
   }
+
+  private JDialog buildFindDialog() {
+    JDialog dialog = new JDialog(parentFrame, "Find", false);
+    dialog.setSize(380, 160);
+    dialog.setLocationRelativeTo(parentFrame);
+
+    JPanel content = new JPanel(new BorderLayout(8, 8));
+    content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+    JTextField queryField = new JTextField(20);
+    JCheckBox caseBox = new JCheckBox("Match case");
+    JCheckBox wholeBox = new JCheckBox("Whole word");
+
+    JButton findNext = new JButton("Find Next");
+    JButton findPrev = new JButton("Find Previous");
+    JButton close = new JButton("Close");
+
+    findNext.addActionListener(e -> {
+      if (queryField.getText().isEmpty()) {
+        return;
+      }
+      updateOptions(queryField, caseBox, wholeBox);
+      if (!findNext()) {
+        showNotFound(dialog);
+      }
+    });
+
+    findPrev.addActionListener(e -> {
+      if (queryField.getText().isEmpty()) {
+        return;
+      }
+      updateOptions(queryField, caseBox, wholeBox);
+      if (!findPrevious()) {
+        showNotFound(dialog);
+      }
+    });
+
+    queryField.addActionListener(e -> {
+      if (queryField.getText().isEmpty()) {
+        return;
+      }
+      updateOptions(queryField, caseBox, wholeBox);
+      if (!findFirst()) {
+        showNotFound(dialog);
+      }
+    });
+
+    close.addActionListener(e -> dialog.setVisible(false));
+
+    JPanel north = new JPanel(new BorderLayout(6, 6));
+    north.add(new JLabel("Find:"), BorderLayout.WEST);
+    north.add(queryField, BorderLayout.CENTER);
+
+    JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+    options.add(caseBox);
+    options.add(wholeBox);
+
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+    buttons.add(findNext);
+    buttons.add(findPrev);
+    buttons.add(close);
+
+    content.add(north, BorderLayout.NORTH);
+    content.add(options, BorderLayout.CENTER);
+    content.add(buttons, BorderLayout.SOUTH);
+
+    dialog.add(content);
+    return dialog;
+  }
+}
