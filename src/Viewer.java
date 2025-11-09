@@ -56,6 +56,7 @@ public class Viewer {
   private UndoManager undoManager;
 
   private FontDialog fontDialog;
+  private TextColorDialog textColorDialog;
 
   public Viewer() {
     Controller controller = new Controller(this);
@@ -70,6 +71,7 @@ public class Viewer {
     frame = new JFrame("Stylepad MVC Pattern");
 
     fontDialog = new FontDialog(frame, textArea);
+    textColorDialog = new TextColorDialog(frame, textArea);
 
     frame.setSize(800, 800);
     frame.setLocation(500, 150);
@@ -628,16 +630,6 @@ public class Viewer {
 
   public void selectAll() {
     textArea.selectAll();
-  }
-
-  public void updateTextColor(Color color) {
-    if (color != null) {
-      textArea.setForeground(color);
-    }
-  }
-
-  public Color getCurrentTextColor() {
-    return textArea.getForeground();
   }
 
   private void addListeners() {
