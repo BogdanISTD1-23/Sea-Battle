@@ -182,4 +182,79 @@ public class SearchAndReplaceService {
     }
     return false;
   }
+
+  private JDialog buildReplaceDialog() {
+    JDialog dialog = new JDialog(parentFrame, "Replace", false);
+    dialog.setSize(420, 210);
+    dialog.setLocationRelativeTo(parentFrame);
+
+    JPanel content = new JPanel(new BorderLayout(8, 8));
+    content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+    JTextField findField = new JTextField(20);
+    JTextField replaceField = new JTextField(20);
+    JCheckBox caseBox = new JCheckBox("Match case");
+    JCheckBox wholeBox = new JCheckBox("Whole words");
+
+    JButton findNext = new JButton("Find Next");
+    JButton replace = new JButton("Replace");
+    JButton replaceAll = new JButton("Replace All");
+    JButton close = new JButton("Close");
+
+    findNext.addActionListener(e -> {
+      if (findField.getText().isEmpty()) {
+        return;
+      }
+      updateOptions(findField, caseBox, wholeBox);
+      if (!findFirst()) {
+        showNotFound(dialog);
+      }
+    });
+
+    replace.addActionListener(e -> {
+      if (textComponent.getSelectedText() == null) {
+        updateOptions(findField, caseBox, wholeBox);
+        if (!findFirst()) {
+          showNotFound(dialog);
+          return;
+        }
+      }
+      replaceSelection(replaceField.getText());
+      findNext();
+    });
+
+    replaceAll.addActionListener(e -> {
+      if (findField.getText().isEmpty()) {
+        return;
+      }
+      updateOptions(findField, caseBox, wholeBox);
+      int count = replaceAll(replaceField.getText());
+      JOptionPane.showMessageDialog(dialog, "Replaced " + count + " occurrence(s)");
+    });
+
+    close.addActionListener(e -> dialog.setVisible(false));
+
+    JPanel fields = new JPanel(new GridLayout(2, 2, 6, 6));
+    fields.add(new JLabel("Find:"));
+    fields.add(findField);
+    fields.add(new JLabel("Replace with:"));
+    fields.add(replaceField);
+
+    JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+    options.add(caseBox);
+    options.add(wholeBox);
+
+    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+    buttons.add(findNext);
+    buttons.add(replace);
+    buttons.add(replaceAll);
+    buttons.add(close);
+
+    content.add(fields, BorderLayout.NORTH);
+    content.add(options, BorderLayout.CENTER);
+    content.add(buttons, BorderLayout.SOUTH);
+
+    dialog.add(content);
+    return dialog;
+  }
 }
