@@ -59,6 +59,7 @@ public class Viewer {
 
   private FontDialog fontDialog;
   private TextColorDialog textColorDialog;
+  private ViewHelpDialog viewHelpDialog;
   private SaveDocumentModel saveDocumentModel;
 
   public Viewer() {
@@ -76,6 +77,7 @@ public class Viewer {
 
     fontDialog = new FontDialog(frame, textPane);
     textColorDialog = new TextColorDialog(frame, textPane);
+    viewHelpDialog = new ViewHelpDialog(frame);
     searchService = new SearchAndReplaceService(frame, textPane);
 
     frame.setSize(800, 800);
@@ -351,7 +353,7 @@ public class Viewer {
     aboutJMenuItem.setActionCommand(ActionCommands.ABOUT);
     aboutJMenuItem.addActionListener(e -> JOptionPane.showMessageDialog(
         frame,
-        "Stylepad MVC Pattern\nVersion 1.0\nText editor demonstrating the MVC pattern.\nTeam: Adapter Sring Pattern",
+        "Stylepad MVC Pattern\nVersion 1.0\nA lightweight text editor demonstrating the MVC pattern.",
         "About",
         JOptionPane.INFORMATION_MESSAGE
     ));
@@ -688,6 +690,10 @@ public class Viewer {
     if (textColorDialog != null) {
       textColorDialog.showColorDialog();
     }
+  }
+
+  public void showViewHelpDialog() {
+    viewHelpDialog.showViewHelpDialog();
   }
 
   public void showFindDialog() {
