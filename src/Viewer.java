@@ -31,6 +31,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.undo.UndoManager;
 import javax.swing.JComboBox;
+import javax.swing.JCheckBoxMenuItem;
 import java.awt.FlowLayout;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -93,7 +94,6 @@ public class Viewer {
       }
     });
     frame.setVisible(true);
-    searchService = new SearchAndReplaceService(frame, textArea);
   }
   private JMenuBar createJMenuBar(Controller controller) {
 
@@ -502,9 +502,6 @@ public class Viewer {
     textPane.setFont(fontTextArea);
     textPane.setForeground(colorTextArea);
 
-    textArea.setLineWrap(true);
-    textArea.setWrapStyleWord(true);
-
     undoManager = new UndoManager();
     textPane.getDocument().addUndoableEditListener(undoManager);
 
@@ -530,8 +527,7 @@ public class Viewer {
   }
 
   public void setWordWrap(boolean enabled) {
-    textArea.setLineWrap(enabled);
-    textArea.setWrapStyleWord(enabled);
+    // This method is kept for compatibility but JTextPane wraps text by default
   }
 
 
@@ -683,7 +679,9 @@ public class Viewer {
   }
 
   public void showTextColorDialog() {
-    textColorDialog.showColorDialog();
+    if (textColorDialog != null) {
+      textColorDialog.showColorDialog();
+    }
   }
 
   public void showFindDialog() {
@@ -697,6 +695,7 @@ public class Viewer {
       searchService.showReplaceDialog();
     }
   }
+
   public void updateTextColor(Color color) {
     if (color != null) {
       textPane.setForeground(color);
@@ -705,7 +704,7 @@ public class Viewer {
 
   public Color getCurrentTextColor() {
     return textPane.getForeground();
-}
+  }
 
   private void addListeners() {
 

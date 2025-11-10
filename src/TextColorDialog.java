@@ -11,6 +11,7 @@ import javax.swing.SwingConstants;
 import javax.swing.BorderFactory;
 import javax.swing.JColorChooser;
 import javax.swing.JTextArea;
+import javax.swing.text.JTextComponent;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
@@ -19,14 +20,19 @@ import javax.swing.JLabel;
 
 public class TextColorDialog {
   private JFrame parentFrame;
-  private JTextArea textArea;
+  private JTextComponent textComponent;
   private JDialog colorDialog;
   private JColorChooser colorchooser;
   private JLabel previewLabel;
 
   public TextColorDialog(JFrame parentFrame, JTextArea textArea) {
     this.parentFrame = parentFrame;
-    this.textArea = textArea;
+    this.textComponent = textArea;
+  }
+
+  public TextColorDialog(JFrame parentFrame, javax.swing.JTextPane textPane) {
+    this.parentFrame = parentFrame;
+    this.textComponent = textPane;
   }
 
   public void showColorDialog() {
@@ -34,7 +40,7 @@ public class TextColorDialog {
       colorDialog = createColorDialog();
     }
 
-    Color currentColor = textArea.getForeground();
+    Color currentColor = textComponent.getForeground();
     colorchooser.setColor(currentColor);
     previewLabel.setForeground(currentColor);
 
@@ -66,7 +72,7 @@ public class TextColorDialog {
   }
 
   private JColorChooser createColorChooser() {
-    JColorChooser chooser = new JColorChooser(textArea.getForeground());
+    JColorChooser chooser = new JColorChooser(textComponent.getForeground());
     chooser.setBorder(BorderFactory.createTitledBorder("Choose text color"));
     chooser.setPreviewPanel(new JPanel());
 
@@ -86,7 +92,7 @@ public class TextColorDialog {
   private JLabel createPreviewLabel() {
     JLabel label = new JLabel("Text Color Preview", SwingConstants.CENTER);
     label.setPreferredSize(new Dimension(500, 100));
-    label.setForeground(textArea.getForeground());
+    label.setForeground(textComponent.getForeground());
     label.setBackground(Color.WHITE);
     label.setOpaque(true);
     label.setFont(new Font("SansSerif", Font.BOLD, 30));
@@ -127,6 +133,6 @@ public class TextColorDialog {
 
   private void setSelectedColor() {
     Color finalColor = colorchooser.getColor();
-    textArea.setForeground(finalColor);
+    textComponent.setForeground(finalColor);
   }
 }

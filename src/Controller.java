@@ -1,8 +1,7 @@
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
-import java.awt.Color;
-import javax.swing.JColorChooser;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.text.Document;
 
 public class Controller implements ActionListener {
