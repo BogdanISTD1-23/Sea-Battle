@@ -59,6 +59,7 @@ public class Viewer {
 
   private FontDialog fontDialog;
   private TextColorDialog textColorDialog;
+  private ViewHelpDialog viewHelpDialog;
   private SaveDocumentModel saveDocumentModel;
 
   public Viewer() {
@@ -76,6 +77,7 @@ public class Viewer {
 
     fontDialog = new FontDialog(frame, textPane);
     textColorDialog = new TextColorDialog(frame, textPane);
+    viewHelpDialog = new ViewHelpDialog(frame);
     searchService = new SearchAndReplaceService(frame, textPane);
 
     frame.setSize(800, 800);
@@ -682,6 +684,10 @@ public class Viewer {
     if (textColorDialog != null) {
       textColorDialog.showColorDialog();
     }
+  }
+
+  public void showViewHelpDialog() {
+    viewHelpDialog.showViewHelpDialog();
   }
 
   public void showFindDialog() {

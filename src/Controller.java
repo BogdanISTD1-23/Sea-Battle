@@ -101,11 +101,10 @@ public class Controller implements ActionListener {
     } else if (command.equals(ActionCommands.WORD_WRAP)) {
       JCheckBoxMenuItem item = (JCheckBoxMenuItem) event.getSource();
       viewer.setWordWrap(item.isSelected());
-    }
-
-
-    if (command.equals(ActionCommands.TEXT_COLOR)) {
-        viewer.showTextColorDialog();
+    } else if (command.equals(ActionCommands.TEXT_COLOR)) {
+      viewer.showTextColorDialog();
+    } else if (command.equals(ActionCommands.VIEW_HELP)) {
+      viewer.showViewHelpDialog();
     }
   }
 
