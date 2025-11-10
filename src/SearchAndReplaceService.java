@@ -234,6 +234,8 @@ public class SearchAndReplaceService {
       updateOptions(findField, caseBox, wholeBox);
       int count = replaceAll(replaceField.getText());
       JOptionPane.showMessageDialog(dialog, "Replaced " + count + " occurrence(s)");
+      findField.setText("");
+      replaceField.setText("");
     });
 
     close.addActionListener(e -> dialog.setVisible(false));
