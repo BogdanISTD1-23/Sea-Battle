@@ -23,7 +23,6 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
-import javax.swing.JTextArea;
 import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
@@ -35,11 +34,12 @@ import javax.swing.JComboBox;
 import java.awt.FlowLayout;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import javax.swing.JCheckBoxMenuItem;
+import javax.swing.text.Document;
+import javax.swing.JTextPane;
 
 
 public class Viewer {
-  private JTextArea textArea;
+  private JTextPane textPane;
   private JFileChooser fileChooser;
 
   private JLabel statusLabel;
@@ -58,9 +58,11 @@ public class Viewer {
 
   private FontDialog fontDialog;
   private TextColorDialog textColorDialog;
+  private SaveDocumentModel saveDocumentModel;
 
   public Viewer() {
     Controller controller = new Controller(this);
+    saveDocumentModel = new SaveDocumentModel();
     createGUI(controller);
   }
 
@@ -71,9 +73,9 @@ public class Viewer {
 
     frame = new JFrame("Stylepad MVC Pattern");
 
-    fontDialog = new FontDialog(frame, textArea);
-    textColorDialog = new TextColorDialog(frame, textArea);
-    searchService = new SearchAndReplaceService(frame, textArea);
+    fontDialog = new FontDialog(frame, textPane);
+    textColorDialog = new TextColorDialog(frame, textPane);
+    searchService = new SearchAndReplaceService(frame, textPane);
 
     frame.setSize(800, 800);
     frame.setLocation(500, 150);
@@ -300,26 +302,26 @@ public class Viewer {
 
     JMenuItem lightColor = new JMenuItem("Light");
     lightColor.addActionListener(e -> {
-      textArea.setBackground(Color.WHITE);
-      textArea.setForeground(Color.BLACK);
+      textPane.setBackground(Color.WHITE);
+      textPane.setForeground(Color.BLACK);
     });
 
     JMenuItem darkColor = new JMenuItem("Dark");
     darkColor.addActionListener(e -> {
-      textArea.setBackground(Color.DARK_GRAY);
-      textArea.setForeground(Color.WHITE);
+      textPane.setBackground(Color.DARK_GRAY);
+      textPane.setForeground(Color.WHITE);
     });
 
     JMenuItem blueColor = new JMenuItem("Blue");
     blueColor.addActionListener(e -> {
-      textArea.setBackground(Color.BLUE);
-      textArea.setForeground(Color.WHITE);
+      textPane.setBackground(Color.BLUE);
+      textPane.setForeground(Color.WHITE);
     });
 
     JMenuItem redColor = new JMenuItem("Red");
     redColor.addActionListener(e -> {
-      textArea.setBackground(Color.RED);
-      textArea.setForeground(Color.WHITE);
+      textPane.setBackground(Color.RED);
+      textPane.setForeground(Color.WHITE);
     });
 
     colorSubMenu.add(lightColor);
@@ -495,20 +497,21 @@ public class Viewer {
     String text = "Create your document here...";
     Font fontTextArea = new Font("Arial", Font.PLAIN, 22);
     Color colorTextArea = Color.BLACK;
-    textArea = new JTextArea(text);
-    textArea.setFont(fontTextArea);
-    textArea.setForeground(colorTextArea);
+    textPane = new JTextPane();
+    textPane.setText(text);
+    textPane.setFont(fontTextArea);
+    textPane.setForeground(colorTextArea);
 
     textArea.setLineWrap(true);
     textArea.setWrapStyleWord(true);
 
     undoManager = new UndoManager();
-    textArea.getDocument().addUndoableEditListener(undoManager);
+    textPane.getDocument().addUndoableEditListener(undoManager);
 
     // context menu
     JPopupMenu popupMenu = createContextMenu(controller);
-    textArea.setComponentPopupMenu(popupMenu);
-    textArea.addMouseListener(new MouseAdapter() {
+    textPane.setComponentPopupMenu(popupMenu);
+    textPane.addMouseListener(new MouseAdapter() {
       @Override
       public void mousePressed(MouseEvent e) {
         if (e.isPopupTrigger()) {
@@ -522,7 +525,7 @@ public class Viewer {
         }
       }
     });
-    JScrollPane scrollPane = new JScrollPane(textArea);
+    JScrollPane scrollPane = new JScrollPane(textPane);
     return scrollPane;
   }
 
@@ -588,20 +591,58 @@ public class Viewer {
     if (answer == 0) {
       return true;
     } else if (answer == 1) {
-      textArea.setText("");
+      textPane.setText("");
     }
     return false;
   }
 
   public void update(String text) {
-    textArea.setText(text);
+    textPane.setText(text);
     inMemoryBuffer = text;
     modified = false;
     markSaved();
   }
 
+  public void update(Document document) {
+    if(document != null) {
+      try {
+        int length = document.getLength();
+        String text = document.getText(0, length);
+        textPane.setText(text);
+        inMemoryBuffer = text;
+        modified = false;
+        markSaved();
+      } catch (javax.swing.text.BadLocationException e) {
+        System.out.println("Error updating document: " + e);
+      }
+    }
+  }
+
   public String contentTextArea() {
-    return textArea.getText();
+    return textPane.getText();
+  }
+
+  public Document contentTextPane() {
+    return textPane.getDocument();
+  }
+
+  public void clearDocument() {
+    textPane.setText("");
+    inMemoryBuffer = "";
+    modified = false;
+    setCurrentFile(null);
+  }
+
+  public void showResultSaveDocumentIntoModel(boolean result) {
+    if(result) {
+      setStatus("Saved successfully");
+    } else {
+      setStatus("Save failed");
+      javax.swing.JOptionPane.showMessageDialog(frame,
+          "Failed to save document",
+          "Save Error",
+          javax.swing.JOptionPane.ERROR_MESSAGE);
+    }
   }
 
   public File getCurrentFile() {
@@ -626,25 +667,25 @@ public class Viewer {
   }
 
   public void cut() {
-    textArea.cut();
+    textPane.cut();
   }
 
   public void copy() {
-    textArea.copy();
+    textPane.copy();
   }
 
   public void paste() {
-    textArea.paste();
+    textPane.paste();
   }
 
   public void selectAll() {
-    textArea.selectAll();
+    textPane.selectAll();
   }
 
   public void showTextColorDialog() {
     textColorDialog.showColorDialog();
   }
-    
+
   public void showFindDialog() {
     if (searchService != null) {
       searchService.showFindDialog();
@@ -656,10 +697,19 @@ public class Viewer {
       searchService.showReplaceDialog();
     }
   }
+  public void updateTextColor(Color color) {
+    if (color != null) {
+      textPane.setForeground(color);
+    }
+  }
+
+  public Color getCurrentTextColor() {
+    return textPane.getForeground();
+}
 
   private void addListeners() {
 
-    textArea.getDocument().addDocumentListener(new DocumentListener() {
+    textPane.getDocument().addDocumentListener(new DocumentListener() {
       @Override
       public void insertUpdate(DocumentEvent e) {
         onDocumentChanged();
@@ -674,17 +724,19 @@ public class Viewer {
       }
       private void onDocumentChanged() {
         updateLength();
-        inMemoryBuffer = textArea.getText();
+        inMemoryBuffer = textPane.getText();
         modified = true;
         setStatus("Modified");
       }
     });
 
-    textArea.addCaretListener(event -> {
+    textPane.addCaretListener(event -> {
       int caretPos = event.getDot();
       try {
-        int line = textArea.getLineOfOffset(caretPos) + 1;
-        int column = caretPos - textArea.getLineStartOffset(line - 1) + 1;
+        String text = textPane.getDocument().getText(0, caretPos);
+        int line = text.split("\n", -1).length;
+        int lastNewline = text.lastIndexOf('\n');
+        int column = caretPos - lastNewline;
         setCursorPosition(line, column);
       } catch (BadLocationException ex) {
         setCursorPosition(1, 1);
@@ -706,10 +758,10 @@ public class Viewer {
       }
     });
 
-    textArea.addMouseWheelListener(e -> {
+    textPane.addMouseWheelListener(e -> {
       if (e.isControlDown()) {
         int notches = e.getWheelRotation();
-        float currentSize = textArea.getFont().getSize2D();
+        float currentSize = textPane.getFont().getSize2D();
         float newSize = currentSize - notches * 2;
         applyZoom(newSize);
       }
@@ -721,8 +773,8 @@ public class Viewer {
     if (newSize < 8) newSize = 8;
     if (newSize > 200) newSize = 200;
 
-    Font newFont = textArea.getFont().deriveFont(newSize);
-    SwingUtilities.invokeLater(() -> textArea.setFont(newFont));
+    Font newFont = textPane.getFont().deriveFont(newSize);
+    SwingUtilities.invokeLater(() -> textPane.setFont(newFont));
 
     // baseFontSize = newSize;
     updateZoomComboExact(newSize);
@@ -734,7 +786,7 @@ public class Viewer {
   }
 
   private void updateLength() {
-    int length = textArea.getText().length();
+    int length = textPane.getText().length();
     SwingUtilities.invokeLater(() ->
                                lengthLabel.setText("Length: " + length + " chars")
                               );
@@ -770,7 +822,16 @@ public class Viewer {
         fileToSave = showFileDialog("Save");
       }
       if (fileToSave != null) {
-        boolean ok = writeToFile(fileToSave, inMemoryBuffer);
+        // Try to save using Document model first
+        Document contentDocument = contentTextPane();
+        boolean ok = false;
+        if (contentDocument != null) {
+          ok = saveDocumentModel.saveToFile(fileToSave, contentDocument);
+        }
+        // Fallback to string-based save if Document save failed
+        if (!ok) {
+          ok = writeToFile(fileToSave, inMemoryBuffer);
+        }
         if (ok) {
           setCurrentFile(fileToSave);
           markSaved();
@@ -805,17 +866,17 @@ public class Viewer {
   }
 
   public void appendTimestamp() {
-    String text = textArea.getText();
+    String text = textPane.getText();
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     String timestamp = LocalDateTime.now().format(formatter);
-    textArea.setText(text + timestamp);
+    textPane.setText(text + timestamp);
   }
 
   public void printDocument() {
     try {
-      String content = textArea.getText();
-      Font font = textArea.getFont();
-      java.awt.Color textColor = textArea.getForeground();
+      String content = textPane.getText();
+      Font font = textPane.getFont();
+      java.awt.Color textColor = textPane.getForeground();
       java.awt.Image image = null;
 
       PrintDocument printDoc = new PrintDocument(content, font, image, textColor);
@@ -827,6 +888,7 @@ public class Viewer {
       boolean doPrint = job.printDialog();
 
       if (doPrint) {
+
         job.print();
         setStatus("Printing...");
       }
@@ -840,6 +902,6 @@ public class Viewer {
   }
 
   public Font getCurrentFont() {
-    return textArea.getFont();
+    return textPane.getFont();
   }
 }

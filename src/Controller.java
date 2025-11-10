@@ -1,21 +1,20 @@
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.List;
-import javax.swing.JCheckBoxMenuItem;
+import java.awt.Color;
+import javax.swing.JColorChooser;
+import javax.swing.text.Document;
 
 public class Controller implements ActionListener {
 
   private Viewer viewer;
+  private SaveDocumentModel saveDocumentModel;
+  private OpenDocumentModel openDocumentModel;
 
   public Controller(Viewer viewer) {
     this.viewer = viewer;
+    saveDocumentModel = new SaveDocumentModel();
+    openDocumentModel = new OpenDocumentModel();
   }
 
   public void actionPerformed(ActionEvent event) {
@@ -26,22 +25,28 @@ public class Controller implements ActionListener {
       if(flag) {
         File file = viewer.showFileDialog("Save");
         if(file != null) {
-          String text = viewer.contentTextArea();
-          boolean savedFlag = saveToFile(file, text);
-          if(savedFlag) {
-            System.out.println();
-          } else {
-            System.out.println();
+          Document contentDocument = viewer.contentTextPane();
+          if(contentDocument != null) {
+            boolean result = saveDocumentModel.saveToFile(file, contentDocument);
+            viewer.showResultSaveDocumentIntoModel(result);
+            if(result) {
+              viewer.setCurrentFile(file);
+              viewer.markSaved();
+            }
           }
         }
+      } else {
+        viewer.clearDocument();
       }
 
     } else if(command.equals(ActionCommands.OPEN_DOCUMENT)) {
+
       File file = viewer.showFileDialog("Open");
+
       if(file != null) {
-        String contentFile = openFile(file);
-        if(contentFile != null) {
-          viewer.update(contentFile);
+        Document dataFromFile = openDocumentModel.openFile(file);
+        if(dataFromFile != null) {
+          viewer.update(dataFromFile);
           viewer.setCurrentFile(file);
           viewer.markSaved();
         }
@@ -52,21 +57,27 @@ public class Controller implements ActionListener {
         file = viewer.showFileDialog("Save");
       }
       if(file != null) {
-        String text = viewer.contentTextArea();
-        boolean savedFlag = saveToFile(file, text);
-        if(savedFlag) {
-          viewer.setCurrentFile(file);
-          viewer.markSaved();
+        Document contentDocument = viewer.contentTextPane();
+        if(contentDocument != null) {
+          boolean result = saveDocumentModel.saveToFile(file, contentDocument);
+          viewer.showResultSaveDocumentIntoModel(result);
+          if(result) {
+            viewer.setCurrentFile(file);
+            viewer.markSaved();
+          }
         }
       }
     } else if(command.equals(ActionCommands.SAVE_DOCUMENT_AS)) {
       File file = viewer.showFileDialog("Save");
       if(file != null) {
-        String text = viewer.contentTextArea();
-        boolean savedFlag = saveToFile(file, text);
-        if(savedFlag) {
-          viewer.setCurrentFile(file);
-          viewer.markSaved();
+        Document contentDocument = viewer.contentTextPane();
+        if(contentDocument != null) {
+          boolean result = saveDocumentModel.saveToFile(file, contentDocument);
+          viewer.showResultSaveDocumentIntoModel(result);
+          if(result) {
+            viewer.setCurrentFile(file);
+            viewer.markSaved();
+          }
         }
       }
     } else if(command.equals(ActionCommands.CUT)) {
@@ -99,51 +110,4 @@ public class Controller implements ActionListener {
     }
   }
 
-  private String openFile(File file) {
-
-    BufferedReader in = null;
-
-    try {
-      in = new BufferedReader(new FileReader(file));
-
-      List<String> list = new ArrayList<>();
-
-      String line;
-      while ((line = in.readLine()) != null) {
-        list.add(line);
-      }
-      String content = String.join("\n", list);
-      return content;
-    } catch (IOException ioe) {
-      System.out.println(ioe);
-    } finally {
-      if (in != null) {
-        try {
-          in.close();
-        } catch (IOException ioe) {
-          System.out.println(ioe);
-        }
-      }
-    }
-    return null;
-  }
-
-  private boolean saveToFile(File file, String text) {
-
-    PrintWriter out = null;
-
-    try {
-      out = new PrintWriter(new FileWriter(file));
-      out.println(text);
-      out.flush();
-      return true;
-    } catch (IOException ioe) {
-      System.out.println(ioe);
-      return false;
-    } finally {
-      if (out != null) {
-        out.close();
-      }
-    }
-  }
 }
