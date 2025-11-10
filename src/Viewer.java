@@ -73,6 +73,7 @@ public class Viewer {
 
     fontDialog = new FontDialog(frame, textArea);
     textColorDialog = new TextColorDialog(frame, textArea);
+    searchService = new SearchAndReplaceService(frame, textArea);
 
     frame.setSize(800, 800);
     frame.setLocation(500, 150);
@@ -90,13 +91,8 @@ public class Viewer {
       }
     });
     frame.setVisible(true);
-<<<<<<< HEAD
-  }
-=======
     searchService = new SearchAndReplaceService(frame, textArea);
-}
->>>>>>> findAndReplace
-
+  }
   private JMenuBar createJMenuBar(Controller controller) {
 
     JMenu fileMenu = createFileMenu(controller);
@@ -113,6 +109,7 @@ public class Viewer {
     menuBar.add(helpMenu);
     return menuBar;
   }
+
 
   private JMenu createFileMenu(Controller controller) {
     JMenuItem newDocument = new JMenuItem("New", new ImageIcon("images/new.gif"));
@@ -646,7 +643,8 @@ public class Viewer {
 
   public void showTextColorDialog() {
     textColorDialog.showColorDialog();
-
+  }
+    
   public void showFindDialog() {
     if (searchService != null) {
       searchService.showFindDialog();
