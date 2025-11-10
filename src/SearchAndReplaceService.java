@@ -118,7 +118,11 @@ public class SearchAndReplaceService {
     lastQuery = queryField.getText();
     caseSensitive = caseBox.isSelected();
     wholeWords = wholeBox.isSelected();
-    lastPosition = textComponent.getSelectedText() != null ? textComponent.getSelectionStart() : textComponent.getCaretPosition();
+    if (textComponent.getSelectedText() != null) {
+      lastPosition = textComponent.getSelectionEnd();
+    } else {
+      lastPosition = textComponent.getCaretPosition();
+    }
   }
 
   private boolean findFirst() {
