@@ -88,12 +88,11 @@ public class Controller implements ActionListener {
     } else if(command.equals(ActionCommands.SELECT_ALL)) {
       viewer.selectAll();
     } else if(command.equals(ActionCommands.EXIT)) {
-    } else if(command.equals("Find") || command.equals("Find_more")) {
-      viewer.showFindDialog();
-    } else if(command.equals("Replace")){
-      viewer.showReplaceDialog();
-    } else if(command.equals("Exit")) {
       viewer.requestExit();
+    } else if(command.equals(ActionCommands.FIND) || command.equals(ActionCommands.FIND_MORE)) {
+      viewer.showFindDialog();
+    } else if(command.equals(ActionCommands.REPLACE)){
+      viewer.showReplaceDialog();
     } else if(command.equals(ActionCommands.TIMESTAMP)) {
       viewer.appendTimestamp();
     } else if(command.equals(ActionCommands.PRINT_DOCUMENT)) {

@@ -18,6 +18,7 @@ public class ActionCommands {
   public static final String PASTE = "PASTE";
   public static final String CLEAR = "CLEAR";
   public static final String FIND_MORE = "FIND_MORE";
+  public static final String REPLACE = "REPLACE";
   public static final String FONT = "FONT";
   public static final String TEXT_COLOR = "TEXT_COLOR";
   public static final String STATUS_BAR = "STATUS_BAR";
