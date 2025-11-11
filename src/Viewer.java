@@ -71,7 +71,7 @@ public class Viewer {
   private void createGUI(Controller controller) {
     JMenuBar menuBar = createJMenuBar(controller);
     JScrollPane editorArea = createEditorArea(controller);
-    JToolBar toolBar = createToolBar(controller);  // ← создать тулбар
+    JToolBar toolBar = createToolBar(controller);
 
     frame = new JFrame("Stylepad MVC Pattern");
 
@@ -86,7 +86,7 @@ public class Viewer {
     frame.setJMenuBar(menuBar);
     frame.add(toolBar, BorderLayout.NORTH);
     frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-    frame.add(editorArea, BorderLayout.CENTER);  // ← исправить: editorArea, а не scrollPane
+    frame.add(editorArea, BorderLayout.CENTER);
     frame.add(createFooter(), BorderLayout.SOUTH);
     addListeners();
     frame.addWindowListener(new WindowAdapter() {
@@ -282,18 +282,6 @@ public class Viewer {
     return formatMenu;
   }
 
-  // private int parseFontSize(Object sizeInput) {
-  //   int defaultFontSize = 12;
-  //   try {
-  //     if (sizeInput instanceof Integer) {
-  //       return (Integer) sizeInput;
-  //     }
-  //     return Integer.parseInt(sizeInput.toString().trim());
-  //   } catch (NumberFormatException e) {
-  //     return defaultFontSize;
-  //   }
-  // }
-
   private JMenu createViewMenu(Controller controller) {
     JMenuItem viewJMenuItem = new JMenuItem("Status Bar", new ImageIcon("images/status_bar.gif"));
     viewJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
@@ -449,28 +437,28 @@ public class Viewer {
 
     JButton newButton = new JButton(new ImageIcon("images/new.gif"));
     newButton.setToolTipText("New Document");
-    newButton.setActionCommand(ActionCommand.NewDocument.name()); // совпадает с меню
+    newButton.setActionCommand(ActionCommand.NewDocument.name());
     newButton.addActionListener(controller);
     toolBar.add(newButton);
 
 
     JButton openButton = new JButton(new ImageIcon("images/open.gif"));
     openButton.setToolTipText("Open File");
-    openButton.setActionCommand(ActionCommand.OpenDocument.name()); // совпадает с меню
+    openButton.setActionCommand(ActionCommand.OpenDocument.name());
     openButton.addActionListener(controller);
     toolBar.add(openButton);
 
 
     JButton saveButton = new JButton(new ImageIcon("images/save.gif"));
     saveButton.setToolTipText("Save File");
-    saveButton.setActionCommand(ActionCommand.SaveDocument.name()); // совпадает с меню
+    saveButton.setActionCommand(ActionCommand.SaveDocument.name());
     saveButton.addActionListener(controller);
     toolBar.add(saveButton);
 
 
     JButton printButton = new JButton(new ImageIcon("images/print.gif"));
     printButton.setToolTipText("Print Document");
-    printButton.setActionCommand(ActionCommand.PrintDocument.name()); // совпадает с меню
+    printButton.setActionCommand(ActionCommand.PrintDocument.name());
     printButton.addActionListener(controller);
     toolBar.add(printButton);
 
@@ -513,7 +501,6 @@ public class Viewer {
     undoManager = new UndoManager();
     textPane.getDocument().addUndoableEditListener(undoManager);
 
-    // context menu
     JPopupMenu popupMenu = createContextMenu(controller);
     textPane.setComponentPopupMenu(popupMenu);
     textPane.addMouseListener(new MouseAdapter() {
