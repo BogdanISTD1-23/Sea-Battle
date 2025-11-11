@@ -264,6 +264,17 @@ public class Viewer {
     textColorJMenuItem.addActionListener(controller);
     textColorJMenuItem.setActionCommand(ActionCommand.TextColor.name());
 
+    JMenu align = new JMenu("Align");
+    JMenuItem alignLeft = new JMenuItem("Left");
+
+    JMenuItem alignCenter = new JMenuItem("Center");
+
+    JMenuItem alignRight = new JMenuItem("Right");
+
+    align.add(alignLeft);
+    align.add(alignCenter);
+    align.add(alignRight);
+
     JCheckBoxMenuItem wrapItem = new JCheckBoxMenuItem("Word Wrap");
     wrapItem.setSelected(true);
     wrapItem.addActionListener(controller);
@@ -273,6 +284,7 @@ public class Viewer {
     formatMenu.setMnemonic('F');
     formatMenu.add(fontJMenuItem);
     formatMenu.add(textColorJMenuItem);
+    formatMenu.add(align);
     formatMenu.add(new JSeparator());
     formatMenu.add(wrapItem);
 
