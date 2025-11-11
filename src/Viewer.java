@@ -63,6 +63,7 @@ public class Viewer {
   private TextColorDialog textColorDialog;
   private ViewHelpDialog viewHelpDialog;
   private SaveDocumentModel saveDocumentModel;
+  private JPanel footerPanel;
 
   public Viewer() {
     Controller controller = new Controller(this);
@@ -353,11 +354,11 @@ public class Viewer {
     aboutJMenuItem.addActionListener(controller);
     aboutJMenuItem.setActionCommand(ActionCommand.About.name());
     aboutJMenuItem.addActionListener(e -> JOptionPane.showMessageDialog(
-        frame,
-        "Stylepad MVC Pattern\nVersion 1.0\nA lightweight text editor demonstrating the MVC pattern.",
-        "About",
-        JOptionPane.INFORMATION_MESSAGE
-    ));
+                                       frame,
+                                       "Stylepad MVC Pattern\nVersion 1.0\nA lightweight text editor demonstrating the MVC pattern.",
+                                       "About",
+                                       JOptionPane.INFORMATION_MESSAGE
+                                     ));
 
     JMenu helpMenu = new JMenu("Help");
     helpMenu.setMnemonic('H');
@@ -396,7 +397,7 @@ public class Viewer {
   }
 
   private JPanel createFooter() {
-    JPanel footerPanel = new JPanel(new BorderLayout());
+    footerPanel = new JPanel(new BorderLayout());
     footerPanel.setBackground(Color.LIGHT_GRAY);
     footerPanel.setBorder(BorderFactory.createEtchedBorder());
 
@@ -436,6 +437,16 @@ public class Viewer {
 
     return footerPanel;
   }
+
+
+
+  public void toggleStatusBar() {
+    if (footerPanel != null) {
+      footerPanel.setVisible(!footerPanel.isVisible()); 
+    }
+  }
+
+
 
   private JLabel createLabel(String text, Font font) {
     JLabel label = new JLabel(text);
@@ -606,7 +617,7 @@ public class Viewer {
   }
 
   public void update(Document document) {
-    if(document != null) {
+    if (document != null) {
       try {
         int length = document.getLength();
         String text = document.getText(0, length);
@@ -636,7 +647,7 @@ public class Viewer {
   }
 
   public void showResultSaveDocumentIntoModel(boolean result) {
-    if(result) {
+    if (result) {
       setStatus("Saved successfully");
     } else {
       setStatus("Save failed");
@@ -895,6 +906,7 @@ public class Viewer {
     String timestamp = LocalDateTime.now().format(formatter);
     textPane.setText(text + timestamp);
   }
+
 
   public void showPrintError(String message) {
     JOptionPane.showMessageDialog(frame,
