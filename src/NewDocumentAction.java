@@ -15,22 +15,25 @@ public class NewDocumentAction implements Action {
   }
 
   public void execute() {
-    boolean flag = viewer.showNewDocumentDialog();
-    if (flag) {
-      File file = viewer.showFileDialog("Save");
-      if (file != null) {
-        Document contentDocument = viewer.contentTextPane();
-        if (contentDocument != null) {
-          boolean result = saveDocumentModel.saveToFile(file, contentDocument);
-          viewer.showResultSaveDocumentIntoModel(result);
-          if (result) {
-            viewer.setCurrentFile(file);
-            viewer.markSaved();
-          }
-        }
-      }
-    } else {
+    boolean newDocumentConfirmed = viewer.showNewDocumentDialog();
+    if (!newDocumentConfirmed) {
       viewer.clearDocument();
+      return;
     }
+    File file = viewer.showFileDialog("Save");
+    if (file == null) {
+      return;
+    }
+    Document contentDocument = viewer.contentTextPane();
+    if (contentDocument == null) {
+      return;
+    }
+    boolean isSaved = saveDocumentModel.saveToFile(file, contentDocument);
+    viewer.showResultSaveDocumentIntoModel(isSaved);
+    if (!isSaved) {
+      return;
+    }
+    viewer.setCurrentFile(file);
+    viewer.markSaved();
   }
 }
