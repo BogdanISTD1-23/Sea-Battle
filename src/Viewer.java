@@ -53,7 +53,7 @@ public class Viewer {
 
   private JFrame frame;
   private File currentFile;
-  private String inMemoryBuffer = "";
+  private String inMemoryBuffer;
   private boolean modified = false;
   private SearchAndReplaceService searchService;
 
@@ -69,6 +69,7 @@ public class Viewer {
     Controller controller = new Controller(this);
     saveDocumentModel = new SaveDocumentModel();
     createGUI(controller);
+    inMemoryBuffer = "";
   }
 
   private void createGUI(Controller controller) {
