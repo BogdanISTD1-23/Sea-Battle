@@ -1,7 +1,6 @@
 import java.awt.Font;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
-import javax.swing.JOptionPane;
 import java.awt.Color;
 import java.awt.Image;
 
