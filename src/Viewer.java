@@ -119,40 +119,40 @@ public class Viewer {
     JMenuItem newDocument = new JMenuItem("New", new ImageIcon("images/new.gif"));
     newDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, ActionEvent.CTRL_MASK));
     newDocument.addActionListener(controller);
-    newDocument.setActionCommand(ActionCommands.NEW_DOCUMENT);
+    newDocument.setActionCommand(ActionCommand.NewDocument.name());
 
     JMenuItem openDocument = new JMenuItem("Open ...", new ImageIcon("images/open.gif"));
     openDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
     openDocument.addActionListener(controller);
-    openDocument.setActionCommand(ActionCommands.OPEN_DOCUMENT);
+    openDocument.setActionCommand(ActionCommand.OpenDocument.name());
 
     JMenuItem saveDocument = new JMenuItem("Save", new ImageIcon("images/save.gif"));
     saveDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
     saveDocument.addActionListener(controller);
-    saveDocument.setActionCommand(ActionCommands.SAVE_DOCUMENT);
+    saveDocument.setActionCommand(ActionCommand.SaveDocument.name());
 
     JMenuItem saveAsDocument = new JMenuItem("Save As ...", new ImageIcon("images/save_as.gif"));
     saveAsDocument.addActionListener(controller);
-    saveAsDocument.setActionCommand(ActionCommands.SAVE_DOCUMENT_AS);
+    saveAsDocument.setActionCommand(ActionCommand.SaveDocumentAs.name());
 
     JMenuItem printDocument = new JMenuItem("Print ...", new ImageIcon("images/print.gif"));
     printDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_P, ActionEvent.CTRL_MASK));
     printDocument.addActionListener(controller);
-    printDocument.setActionCommand(ActionCommands.PRINT_DOCUMENT);
+    printDocument.setActionCommand(ActionCommand.PrintDocument.name());
 
     JMenuItem imageDocument = new JMenuItem("Open Image", new ImageIcon("images/wordSpace.gif"));
     imageDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_I, ActionEvent.CTRL_MASK));
     imageDocument.addActionListener(controller);
-    imageDocument.setActionCommand(ActionCommands.OPEN_IMAGE);
+    imageDocument.setActionCommand(ActionCommand.OpenImage.name());
 
     JMenuItem closeProgram = new JMenuItem("Exit");
     closeProgram.addActionListener(controller);
-    closeProgram.setActionCommand(ActionCommands.EXIT);
+    closeProgram.setActionCommand(ActionCommand.Exit.name());
 
     JMenuItem testDocument = new JMenuItem("Test Document", new ImageIcon("images/duke_test.png"));
     testDocument.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, ActionEvent.CTRL_MASK));
     testDocument.addActionListener(controller);
-    testDocument.setActionCommand(ActionCommands.TEST_DOCUMENT);
+    testDocument.setActionCommand(ActionCommand.TestDocument.name());
 
 
     JMenu fileMenu = new JMenu("File");
@@ -177,62 +177,62 @@ public class Viewer {
     JMenuItem undoJMenuItem = new JMenuItem("Undo", new ImageIcon("images/undo.gif"));
     undoJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, ActionEvent.CTRL_MASK));
     undoJMenuItem.addActionListener((event) -> undo());
-    undoJMenuItem.setActionCommand(ActionCommands.UNDO);
+    undoJMenuItem.setActionCommand(ActionCommand.Undo.name());
 
     JMenuItem redoJMenuItem = new JMenuItem("Redo", new ImageIcon("images/redo.gif"));
     redoJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Y, ActionEvent.CTRL_MASK));
     redoJMenuItem.addActionListener((event) -> redo());
-    redoJMenuItem.setActionCommand(ActionCommands.REDO);
+    redoJMenuItem.setActionCommand(ActionCommand.Redo.name());
 
     JMenuItem cutJMenuItem = new JMenuItem("Cut", new ImageIcon("images/cut.gif"));
     cutJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, ActionEvent.CTRL_MASK));
     cutJMenuItem.addActionListener(controller);
-    cutJMenuItem.setActionCommand(ActionCommands.CUT);
+    cutJMenuItem.setActionCommand(ActionCommand.Cut.name());
 
     JMenuItem copyJMenuItem = new JMenuItem("Copy", new ImageIcon("images/copy.gif"));
     copyJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, ActionEvent.CTRL_MASK));
     copyJMenuItem.addActionListener(controller);
-    copyJMenuItem.setActionCommand(ActionCommands.COPY);
+    copyJMenuItem.setActionCommand(ActionCommand.Copy.name());
 
     JMenuItem pasteJMenuItem = new JMenuItem("Paste", new ImageIcon("images/past.gif"));
     pasteJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.CTRL_MASK));
     pasteJMenuItem.addActionListener(controller);
-    pasteJMenuItem.setActionCommand(ActionCommands.PASTE);
+    pasteJMenuItem.setActionCommand(ActionCommand.Paste.name());
 
     JMenuItem deleteJMenuItem = new JMenuItem("Clear", new ImageIcon("images/delit.gif"));
     deleteJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_D, ActionEvent.CTRL_MASK));
     deleteJMenuItem.addActionListener(controller);
-    deleteJMenuItem.setActionCommand(ActionCommands.CLEAR);
+    deleteJMenuItem.setActionCommand(ActionCommand.Clear.name());
 
     JMenuItem findJMenuItem = new JMenuItem("Find", new ImageIcon("images/find.gif"));
     findJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, ActionEvent.CTRL_MASK));
     findJMenuItem.addActionListener(controller);
-    findJMenuItem.setActionCommand(ActionCommands.FIND);
+    findJMenuItem.setActionCommand(ActionCommand.Find.name());
 
     JMenuItem findMoreJMenuItem = new JMenuItem("Find more...");
     findMoreJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F3, 0));
     findMoreJMenuItem.addActionListener(controller);
-    findMoreJMenuItem.setActionCommand(ActionCommands.FIND_MORE);
+    findMoreJMenuItem.setActionCommand(ActionCommand.FindMore.name());
 
     JMenuItem replaceJMenuItem = new JMenuItem("Replace...", new ImageIcon("images/find.gif"));
     replaceJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK));
     replaceJMenuItem.addActionListener(controller);
-    replaceJMenuItem.setActionCommand("Replace");
+    replaceJMenuItem.setActionCommand(ActionCommand.Replace.name());
 
     JMenuItem goJMenuItem = new JMenuItem("Go", new ImageIcon("images/go.gif"));
     goJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_G, ActionEvent.CTRL_MASK));
     goJMenuItem.addActionListener(controller);
-    goJMenuItem.setActionCommand(ActionCommands.GO);
+    goJMenuItem.setActionCommand(ActionCommand.Go.name());
 
     JMenuItem markerAllJMenuItem = new JMenuItem("Select all", new ImageIcon("images/marker.gif"));
     markerAllJMenuItem.setAccelerator(KeyStroke.getKeyStroke(65, ActionEvent.CTRL_MASK));
     markerAllJMenuItem.addActionListener(controller);
-    markerAllJMenuItem.setActionCommand(ActionCommands.SELECT_ALL);
+    markerAllJMenuItem.setActionCommand(ActionCommand.SelectAll.name());
 
     JMenuItem timeJMenuItem = new JMenuItem("Time and date", new ImageIcon("images/time.gif"));
     timeJMenuItem.setAccelerator(KeyStroke.getKeyStroke(116, 0));
     timeJMenuItem.addActionListener(controller);
-    timeJMenuItem.setActionCommand(ActionCommands.TIMESTAMP);
+    timeJMenuItem.setActionCommand(ActionCommand.Timestamp.name());
 
     JMenu editMenu = new JMenu("Edit");
     editMenu.add(undoJMenuItem);
@@ -258,17 +258,17 @@ public class Viewer {
     JMenuItem fontJMenuItem = new JMenuItem("Font", new ImageIcon("images/font.gif"));
     fontJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     fontJMenuItem.addActionListener(event -> fontDialog.showFontDialog());
-    fontJMenuItem.setActionCommand(ActionCommands.FONT);
+    fontJMenuItem.setActionCommand(ActionCommand.Font.name());
 
     JMenuItem textColorJMenuItem = new JMenuItem("Text Color", new ImageIcon("images/color.gif"));
     textColorJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     textColorJMenuItem.addActionListener(controller);
-    textColorJMenuItem.setActionCommand(ActionCommands.TEXT_COLOR);
+    textColorJMenuItem.setActionCommand(ActionCommand.TextColor.name());
 
     JCheckBoxMenuItem wrapItem = new JCheckBoxMenuItem("Word Wrap");
     wrapItem.setSelected(true);
     wrapItem.addActionListener(controller);
-    wrapItem.setActionCommand(ActionCommands.WORD_WRAP);
+    wrapItem.setActionCommand(ActionCommand.WordWrap.name());
 
     JMenu formatMenu = new JMenu("Format");
     formatMenu.setMnemonic('F');
@@ -298,7 +298,7 @@ public class Viewer {
     JMenuItem viewJMenuItem = new JMenuItem("Status Bar", new ImageIcon("images/status_bar.gif"));
     viewJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     viewJMenuItem.addActionListener(controller);
-    viewJMenuItem.setActionCommand(ActionCommands.STATUS_BAR);
+    viewJMenuItem.setActionCommand(ActionCommand.StatusBar.name());
 
     JMenu colorSubMenu = new JMenu("Color");
 
@@ -345,12 +345,12 @@ public class Viewer {
     JMenuItem viewHelpJMenuItem = new JMenuItem("View Help", new ImageIcon("images/help.gif"));
     viewHelpJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     viewHelpJMenuItem.addActionListener(controller);
-    viewHelpJMenuItem.setActionCommand(ActionCommands.VIEW_HELP);
+    viewHelpJMenuItem.setActionCommand(ActionCommand.ViewHelp.name());
 
     JMenuItem aboutJMenuItem = new JMenuItem("About", new ImageIcon("images/about.gif"));
     aboutJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     aboutJMenuItem.addActionListener(controller);
-    aboutJMenuItem.setActionCommand(ActionCommands.ABOUT);
+    aboutJMenuItem.setActionCommand(ActionCommand.About.name());
     aboutJMenuItem.addActionListener(e -> JOptionPane.showMessageDialog(
         frame,
         "Stylepad MVC Pattern\nVersion 1.0\nA lightweight text editor demonstrating the MVC pattern.",
@@ -371,24 +371,24 @@ public class Viewer {
 
     JMenuItem cut = new JMenuItem("Cut", new ImageIcon("images/cut.gif"));
     cut.addActionListener(controller);
-    cut.setActionCommand(ActionCommands.CUT);
+    cut.setActionCommand(ActionCommand.Cut.name());
     popup.add(cut);
 
     JMenuItem copy = new JMenuItem("Copy", new ImageIcon("images/copy.gif"));
     copy.addActionListener(controller);
-    copy.setActionCommand(ActionCommands.COPY);
+    copy.setActionCommand(ActionCommand.Copy.name());
     popup.add(copy);
 
     JMenuItem paste = new JMenuItem("Paste", new ImageIcon("images/past.gif"));
     paste.addActionListener(controller);
-    paste.setActionCommand(ActionCommands.PASTE);
+    paste.setActionCommand(ActionCommand.Paste.name());
     popup.add(paste);
 
     popup.add(new JSeparator());
 
     JMenuItem selectAll = new JMenuItem("Select all", new ImageIcon("images/marker.gif"));
     selectAll.addActionListener(controller);
-    selectAll.setActionCommand(ActionCommands.SELECT_ALL);
+    selectAll.setActionCommand(ActionCommand.SelectAll.name());
     popup.add(selectAll);
 
     return popup;
@@ -449,28 +449,28 @@ public class Viewer {
 
     JButton newButton = new JButton(new ImageIcon("images/new.gif"));
     newButton.setToolTipText("New Document");
-    newButton.setActionCommand(ActionCommands.NEW_DOCUMENT); // совпадает с меню
+    newButton.setActionCommand(ActionCommand.NewDocument.name()); // совпадает с меню
     newButton.addActionListener(controller);
     toolBar.add(newButton);
 
 
     JButton openButton = new JButton(new ImageIcon("images/open.gif"));
     openButton.setToolTipText("Open File");
-    openButton.setActionCommand(ActionCommands.OPEN_DOCUMENT); // совпадает с меню
+    openButton.setActionCommand(ActionCommand.OpenDocument.name()); // совпадает с меню
     openButton.addActionListener(controller);
     toolBar.add(openButton);
 
 
     JButton saveButton = new JButton(new ImageIcon("images/save.gif"));
     saveButton.setToolTipText("Save File");
-    saveButton.setActionCommand(ActionCommands.SAVE_DOCUMENT); // совпадает с меню
+    saveButton.setActionCommand(ActionCommand.SaveDocument.name()); // совпадает с меню
     saveButton.addActionListener(controller);
     toolBar.add(saveButton);
 
 
     JButton printButton = new JButton(new ImageIcon("images/print.gif"));
     printButton.setToolTipText("Print Document");
-    printButton.setActionCommand(ActionCommands.PRINT_DOCUMENT); // совпадает с меню
+    printButton.setActionCommand(ActionCommand.PrintDocument.name()); // совпадает с меню
     printButton.addActionListener(controller);
     toolBar.add(printButton);
 
@@ -480,21 +480,21 @@ public class Viewer {
 
     JButton cutButton = new JButton(new ImageIcon("images/cut.gif"));
     cutButton.setToolTipText("Cut");
-    cutButton.setActionCommand(ActionCommands.CUT);
+    cutButton.setActionCommand(ActionCommand.Cut.name());
     cutButton.addActionListener(controller);
     toolBar.add(cutButton);
 
 
     JButton copyButton = new JButton(new ImageIcon("images/copy.gif"));
     copyButton.setToolTipText("Copy");
-    copyButton.setActionCommand(ActionCommands.COPY);
+    copyButton.setActionCommand(ActionCommand.Copy.name());
     copyButton.addActionListener(controller);
     toolBar.add(copyButton);
 
 
     JButton pasteButton = new JButton(new ImageIcon("images/past.gif"));
     pasteButton.setToolTipText("Paste");
-    pasteButton.setActionCommand(ActionCommands.PASTE);
+    pasteButton.setActionCommand(ActionCommand.Paste.name());
     pasteButton.addActionListener(controller);
     toolBar.add(pasteButton);
 

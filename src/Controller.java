@@ -17,9 +17,9 @@ public class Controller implements ActionListener {
   }
 
   public void actionPerformed(ActionEvent event) {
-    String command = event.getActionCommand();
+    ActionCommand command = ActionCommand.valueOf(event.getActionCommand());
 
-    if(command.equals(ActionCommands.NEW_DOCUMENT)) {
+    if(command.equals(ActionCommand.NewDocument)) {
       boolean flag = viewer.showNewDocumentDialog();
       if(flag) {
         File file = viewer.showFileDialog("Save");
@@ -38,7 +38,7 @@ public class Controller implements ActionListener {
         viewer.clearDocument();
       }
 
-    } else if(command.equals(ActionCommands.OPEN_DOCUMENT)) {
+    } else if(command.equals(ActionCommand.OpenDocument)) {
 
       File file = viewer.showFileDialog("Open");
 
@@ -50,7 +50,7 @@ public class Controller implements ActionListener {
           viewer.markSaved();
         }
       }
-    } else if(command.equals(ActionCommands.SAVE_DOCUMENT)) {
+    } else if(command.equals(ActionCommand.SaveDocument)) {
       File file = viewer.getCurrentFile();
       if(file == null) {
         file = viewer.showFileDialog("Save");
@@ -66,7 +66,7 @@ public class Controller implements ActionListener {
           }
         }
       }
-    } else if(command.equals(ActionCommands.SAVE_DOCUMENT_AS)) {
+    } else if(command.equals(ActionCommand.SaveDocumentAs)) {
       File file = viewer.showFileDialog("Save");
       if(file != null) {
         Document contentDocument = viewer.contentTextPane();
@@ -79,31 +79,30 @@ public class Controller implements ActionListener {
           }
         }
       }
-    } else if(command.equals(ActionCommands.CUT)) {
+    } else if(command.equals(ActionCommand.Cut)) {
       viewer.cut();
-    } else if(command.equals(ActionCommands.COPY)) {
+    } else if(command.equals(ActionCommand.Copy)) {
       viewer.copy();
-    } else if(command.equals(ActionCommands.PASTE)) {
+    } else if(command.equals(ActionCommand.Paste)) {
       viewer.paste();
-    } else if(command.equals(ActionCommands.SELECT_ALL)) {
+    } else if(command.equals(ActionCommand.SelectAll)) {
       viewer.selectAll();
-    } else if(command.equals(ActionCommands.EXIT)) {
-    } else if(command.equals("Find") || command.equals("Find_more")) {
+    } else if(command.equals(ActionCommand.Find) || command.equals(ActionCommand.FindMore)) {
       viewer.showFindDialog();
-    } else if(command.equals("Replace")){
+    } else if(command.equals(ActionCommand.Replace)){
       viewer.showReplaceDialog();
-    } else if(command.equals("Exit")) {
+    } else if(command.equals(ActionCommand.Exit)) {
       viewer.requestExit();
-    } else if(command.equals(ActionCommands.TIMESTAMP)) {
+    } else if(command.equals(ActionCommand.Timestamp)) {
       viewer.appendTimestamp();
-    } else if(command.equals(ActionCommands.PRINT_DOCUMENT)) {
+    } else if(command.equals(ActionCommand.PrintDocument)) {
       viewer.printDocument();
-    } else if (command.equals(ActionCommands.WORD_WRAP)) {
+    } else if (command.equals(ActionCommand.WordWrap)) {
       JCheckBoxMenuItem item = (JCheckBoxMenuItem) event.getSource();
       viewer.setWordWrap(item.isSelected());
-    } else if (command.equals(ActionCommands.TEXT_COLOR)) {
+    } else if (command.equals(ActionCommand.TextColor)) {
       viewer.showTextColorDialog();
-    } else if (command.equals(ActionCommands.VIEW_HELP)) {
+    } else if (command.equals(ActionCommand.ViewHelp)) {
       viewer.showViewHelpDialog();
     }
   }
