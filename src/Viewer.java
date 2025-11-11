@@ -82,7 +82,6 @@ public class Viewer {
 
     frame.setSize(800, 800);
     frame.setLocation(500, 150);
-    frame.setLayout(new BorderLayout());
     frame.setJMenuBar(menuBar);
     frame.add(toolBar, BorderLayout.NORTH);
     frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
@@ -96,6 +95,7 @@ public class Viewer {
     });
     frame.setVisible(true);
   }
+  
   private JMenuBar createJMenuBar(Controller controller) {
 
     JMenu fileMenu = createFileMenu(controller);
@@ -849,7 +849,7 @@ public class Viewer {
 
     }
 
-    
+
     if (frame != null) {
         frame.dispose();
     }
