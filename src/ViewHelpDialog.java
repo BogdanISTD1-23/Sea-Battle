@@ -89,8 +89,6 @@ public class ViewHelpDialog {
     JPanel panel = new JPanel();
     panel.setLayout(new GridLayout(0, 1, 5, 5));
     panel.add(createInfoLabel("STATUS_BAR: Show or hide the status bar (Ctrl + Shift + V)"));
-    panel.add(createInfoLabel("VIEW_HELP: Open help window (Ctrl + Shift + H)"));
-    panel.add(createInfoLabel("ABOUT: Show information about the program (Ctrl + Shift + A)"));
     return panel;
   }
 

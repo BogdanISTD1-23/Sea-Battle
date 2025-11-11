@@ -101,18 +101,3 @@ BREAKING CHANGE: uses JS features unavailable in Node 6
 
 Google styleguide for Java language - https://google.github.io/styleguide/javaguide.html.
  
----
-
-## Tasks
-RecentFilesManagerTextEditorController + View
-| Developers       | Tasks                        |
-| -----------------| ---------------------------- |
-| Bogdan           | Basic interface structure    |
-| Nazar            | UIController                 |
-| Nurzada          | ClipboardService             |
-| Erbol Asangaziev | FileStorageService           |
-| Eldos            | TextEditorController + View  |
-| Erbol Zhaparov   | RecentFilesManager           |
-| Taalay           | PrintController              |
-| Ilgiz            | SearchService                |
-| Abdurazzak       | UtilityService               |
