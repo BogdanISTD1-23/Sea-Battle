@@ -31,7 +31,6 @@ import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.undo.UndoManager;
 import javax.swing.JComboBox;
-import javax.swing.JCheckBoxMenuItem;
 import java.awt.FlowLayout;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -87,16 +86,20 @@ public class Viewer {
     frame.setLocation(500, 150);
     frame.setJMenuBar(menuBar);
     frame.add(toolBar, BorderLayout.NORTH);
-    frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
     frame.add(editorArea, BorderLayout.CENTER);
     frame.add(createFooter(), BorderLayout.SOUTH);
     addListeners();
+    setupOnCloseOperation();
+    frame.setVisible(true);
+  }
+
+  private void setupOnCloseOperation() {
+    frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
     frame.addWindowListener(new WindowAdapter() {
       public void windowClosing(WindowEvent e) {
         handleExit();
       }
     });
-    frame.setVisible(true);
   }
 
   private JMenuBar createJMenuBar(Controller controller) {
