@@ -54,7 +54,7 @@ public class Viewer {
   private JFrame frame;
   private File currentFile;
   private String inMemoryBuffer;
-  private boolean modified = false;
+  private boolean modified;
   private SearchAndReplaceService searchService;
 
   private UndoManager undoManager;
