@@ -38,6 +38,7 @@ public class Controller implements ActionListener {
     registerAction(new WordWrapAction(viewer));
     registerAction(new ShowTextColorDialogAction(viewer));
     registerAction(new ShowViewHelpDialogAction(viewer));
+    registerAction(new ToggleStatusBarAction(viewer));
 
     defaultAction = new ShowUnsupportedOperationPopupAction(viewer);
   }
