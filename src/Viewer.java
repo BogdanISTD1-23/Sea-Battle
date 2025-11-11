@@ -36,6 +36,8 @@ import java.awt.FlowLayout;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import javax.swing.text.Document;
+import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.StyleConstants;
 import javax.swing.JTextPane;
 
 
@@ -112,7 +114,6 @@ public class Viewer {
     menuBar.add(helpMenu);
     return menuBar;
   }
-
 
   private JMenu createFileMenu(Controller controller) {
     JMenuItem newDocument = new JMenuItem("New", new ImageIcon("images/new.gif"));
@@ -266,10 +267,13 @@ public class Viewer {
 
     JMenu align = new JMenu("Align");
     JMenuItem alignLeft = new JMenuItem("Left");
+    alignLeft.addActionListener(event -> alignText(StyleConstants.ALIGN_LEFT));
 
     JMenuItem alignCenter = new JMenuItem("Center");
+    alignCenter.addActionListener(event -> alignText(StyleConstants.ALIGN_CENTER));
 
     JMenuItem alignRight = new JMenuItem("Right");
+    alignRight.addActionListener(event -> alignText(StyleConstants.ALIGN_RIGHT));
 
     align.add(alignLeft);
     align.add(alignCenter);
@@ -287,8 +291,6 @@ public class Viewer {
     formatMenu.add(align);
     formatMenu.add(new JSeparator());
     formatMenu.add(wrapItem);
-
-
 
     return formatMenu;
   }
@@ -680,6 +682,17 @@ public class Viewer {
 
   public void selectAll() {
     textPane.selectAll();
+  }
+
+  private void alignText(int alignment) {
+    SimpleAttributeSet attrs = new SimpleAttributeSet();
+    javax.swing.text.StyleConstants.setAlignment(attrs, alignment);
+    textPane.getStyledDocument().setParagraphAttributes(
+        textPane.getSelectionStart(),
+        textPane.getSelectionEnd() - textPane.getSelectionStart(),
+        attrs,
+        false
+    );
   }
 
   public void showTextColorDialog() {
