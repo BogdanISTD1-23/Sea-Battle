@@ -24,5 +24,6 @@ public enum ActionCommand {
   About,
   WordWrap,
   Replace,
-  ViewHelp;
+  ViewHelp,
+  Unsupported;
 }

@@ -1,110 +1,59 @@
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.File;
-import javax.swing.JCheckBoxMenuItem;
-import javax.swing.text.Document;
+import java.util.Map;
+import java.util.HashMap;
 
 public class Controller implements ActionListener {
 
   private Viewer viewer;
   private SaveDocumentModel saveDocumentModel;
   private OpenDocumentModel openDocumentModel;
+  private Map<ActionCommand, Action> commandToAction;
+  private Action defaultAction;
 
   public Controller(Viewer viewer) {
     this.viewer = viewer;
     saveDocumentModel = new SaveDocumentModel();
     openDocumentModel = new OpenDocumentModel();
+    
+    setupActions();
+  }
+
+  private void setupActions() {
+    commandToAction = new HashMap<>();
+    Action[] actions = {
+        new NewDocumentAction(viewer, saveDocumentModel),
+        new OpenDocumentAction(viewer, openDocumentModel),
+        new SaveDocumentAction(viewer, saveDocumentModel),
+        new SaveDocumentAsAction(viewer, saveDocumentModel),
+        new CutAction(viewer),
+        new CopyAction(viewer),
+        new PasteAction(viewer),
+        new SelectAllAction(viewer),
+        new ShowFindDialogAction(viewer),
+        new ShowReplaceDialogAction(viewer),
+        new RequestExitAction(viewer),
+        new AppendTimestampAction(viewer),
+        new PrintDocumentAction(viewer),
+        new WordWrapAction(viewer),
+        new ShowTextColorDialogAction(viewer),
+        new ShowViewHelpDialogAction(viewer)
+    };
+
+    for (Action action : actions) {
+      commandToAction.put(action.getActionCommand(), action);
+    }
+
+    defaultAction = new ShowUnsupportedOperationPopupAction(viewer);
+  }
+
+  private Action getActionByCommand(ActionCommand command) {
+    return commandToAction.getOrDefault(command, defaultAction);
   }
 
   public void actionPerformed(ActionEvent event) {
     ActionCommand command = ActionCommand.valueOf(event.getActionCommand());
-
-    if(command.equals(ActionCommand.NewDocument)) {
-      boolean flag = viewer.showNewDocumentDialog();
-      if(flag) {
-        File file = viewer.showFileDialog("Save");
-        if(file != null) {
-          Document contentDocument = viewer.contentTextPane();
-          if(contentDocument != null) {
-            boolean result = saveDocumentModel.saveToFile(file, contentDocument);
-            viewer.showResultSaveDocumentIntoModel(result);
-            if(result) {
-              viewer.setCurrentFile(file);
-              viewer.markSaved();
-            }
-          }
-        }
-      } else {
-        viewer.clearDocument();
-      }
-
-    } else if(command.equals(ActionCommand.OpenDocument)) {
-
-      File file = viewer.showFileDialog("Open");
-
-      if(file != null) {
-        Document dataFromFile = openDocumentModel.openFile(file);
-        if(dataFromFile != null) {
-          viewer.update(dataFromFile);
-          viewer.setCurrentFile(file);
-          viewer.markSaved();
-        }
-      }
-    } else if(command.equals(ActionCommand.SaveDocument)) {
-      File file = viewer.getCurrentFile();
-      if(file == null) {
-        file = viewer.showFileDialog("Save");
-      }
-      if(file != null) {
-        Document contentDocument = viewer.contentTextPane();
-        if(contentDocument != null) {
-          boolean result = saveDocumentModel.saveToFile(file, contentDocument);
-          viewer.showResultSaveDocumentIntoModel(result);
-          if(result) {
-            viewer.setCurrentFile(file);
-            viewer.markSaved();
-          }
-        }
-      }
-    } else if(command.equals(ActionCommand.SaveDocumentAs)) {
-      File file = viewer.showFileDialog("Save");
-      if(file != null) {
-        Document contentDocument = viewer.contentTextPane();
-        if(contentDocument != null) {
-          boolean result = saveDocumentModel.saveToFile(file, contentDocument);
-          viewer.showResultSaveDocumentIntoModel(result);
-          if(result) {
-            viewer.setCurrentFile(file);
-            viewer.markSaved();
-          }
-        }
-      }
-    } else if(command.equals(ActionCommand.Cut)) {
-      viewer.cut();
-    } else if(command.equals(ActionCommand.Copy)) {
-      viewer.copy();
-    } else if(command.equals(ActionCommand.Paste)) {
-      viewer.paste();
-    } else if(command.equals(ActionCommand.SelectAll)) {
-      viewer.selectAll();
-    } else if(command.equals(ActionCommand.Find) || command.equals(ActionCommand.FindMore)) {
-      viewer.showFindDialog();
-    } else if(command.equals(ActionCommand.Replace)){
-      viewer.showReplaceDialog();
-    } else if(command.equals(ActionCommand.Exit)) {
-      viewer.requestExit();
-    } else if(command.equals(ActionCommand.Timestamp)) {
-      viewer.appendTimestamp();
-    } else if(command.equals(ActionCommand.PrintDocument)) {
-      viewer.printDocument();
-    } else if (command.equals(ActionCommand.WordWrap)) {
-      JCheckBoxMenuItem item = (JCheckBoxMenuItem) event.getSource();
-      viewer.setWordWrap(item.isSelected());
-    } else if (command.equals(ActionCommand.TextColor)) {
-      viewer.showTextColorDialog();
-    } else if (command.equals(ActionCommand.ViewHelp)) {
-      viewer.showViewHelpDialog();
-    }
+    Action action = getActionByCommand(command);
+    action.execute();
   }
-
 }

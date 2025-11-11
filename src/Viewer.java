@@ -902,4 +902,8 @@ public class Viewer {
   public Font getCurrentFont() {
     return textPane.getFont();
   }
+
+  public void showUnsupportedOperationPopup() {
+    JOptionPane.showMessageDialog(frame, "Unsupported operation", "Warning", JOptionPane.WARNING_MESSAGE);
+  }
 }
