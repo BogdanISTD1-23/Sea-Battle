@@ -90,7 +90,6 @@ public class Viewer {
     frame.add(createFooter(), BorderLayout.SOUTH);
     addListeners();
     frame.addWindowListener(new WindowAdapter() {
-      @Override
       public void windowClosing(WindowEvent e) {
         handleExit();
       }
@@ -504,13 +503,11 @@ public class Viewer {
     JPopupMenu popupMenu = createContextMenu(controller);
     textPane.setComponentPopupMenu(popupMenu);
     textPane.addMouseListener(new MouseAdapter() {
-      @Override
       public void mousePressed(MouseEvent e) {
         if (e.isPopupTrigger()) {
           popupMenu.show(e.getComponent(), e.getX(), e.getY());
         }
       }
-      @Override
       public void mouseReleased(MouseEvent e) {
         if (e.isPopupTrigger()) {
           popupMenu.show(e.getComponent(), e.getX(), e.getY());
@@ -708,15 +705,12 @@ public class Viewer {
   private void addListeners() {
 
     textPane.getDocument().addDocumentListener(new DocumentListener() {
-      @Override
       public void insertUpdate(DocumentEvent e) {
         onDocumentChanged();
       }
-      @Override
       public void removeUpdate(DocumentEvent e) {
         onDocumentChanged();
       }
-      @Override
       public void changedUpdate(DocumentEvent e) {
         onDocumentChanged();
       }
