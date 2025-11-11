@@ -18,8 +18,11 @@ public class ActionCommands {
   public static final String PASTE = "PASTE";
   public static final String CLEAR = "CLEAR";
   public static final String FIND_MORE = "FIND_MORE";
+  public static final String REPLACE = "REPLACE";
   public static final String FONT = "FONT";
   public static final String TEXT_COLOR = "TEXT_COLOR";
   public static final String STATUS_BAR = "STATUS_BAR";
   public static final String ABOUT = "ABOUT";
+  public static final String WORD_WRAP = "WORD_WRAP";
+  public static final String VIEW_HELP = "VIEW_HELP";
 }

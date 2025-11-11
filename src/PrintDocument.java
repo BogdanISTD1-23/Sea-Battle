@@ -27,16 +27,18 @@ public class PrintDocument implements Printable {
     this.textColor = textColor != null ? textColor : java.awt.Color.BLACK;
   }
 
+
   public int print(Graphics g, PageFormat pf, int pageIndex) throws PrinterException {
     Graphics2D g2d = (Graphics2D)g;
+
     g2d.translate(pf.getImageableX(), pf.getImageableY());
 
     g.setFont(font);
     g.setColor(textColor);
+
     FontMetrics metrics = g.getFontMetrics(font);
     int lineHeight = metrics.getHeight();
 
-    // Draw image if provided
     if (image != null) {
       g.drawImage(image, 150, 150, null);
     }
@@ -49,10 +51,12 @@ public class PrintDocument implements Printable {
       if (textLines.length == 0) {
         textLines = new String[]{" "};
       }
+
       int linesPerPage = (int)((pf.getImageableHeight() - (y * 2)) / lineHeight);
       if (linesPerPage <= 0) {
-        linesPerPage = 1; // Ensure at least 1 line per page
+        linesPerPage = 1;
       }
+
       int numBreaks = (textLines.length - 1) / linesPerPage;
       if (numBreaks > 0) {
         pageBreaks = new int[numBreaks];
@@ -60,40 +64,46 @@ public class PrintDocument implements Printable {
           pageBreaks[b] = (b + 1) * linesPerPage;
         }
       } else {
-        pageBreaks = new int[0];
+        pageBreaks = new int[0]; // No page breaks needed (single page document)
       }
     }
 
-    // Handle single page case (no page breaks)
+    // CASE 1: Single page document (all content fits on one page)
     if (pageBreaks.length == 0) {
+      // If Java asks for page 1, 2, etc., tell it there are no more pages
       if (pageIndex > 0) {
-        return Printable.NO_SUCH_PAGE;
+        return Printable.NO_SUCH_PAGE; // Signal: "This page doesn't exist"
       }
-      // Print all lines on page 0
-      y = 50;
+      // Draw all lines on page 0
+      y = 50; // Start 50 pixels from top
       for (int line = 0; line < textLines.length; line++) {
-        y += lineHeight;
-        g.drawString(textLines[line], x, y);
+        y += lineHeight; // Move down one line
+        g.drawString(textLines[line], x, y); // Draw the text
       }
-      // Draw page numbers
+      // Draw page numbers at top and bottom
       g.setColor(java.awt.Color.RED);
       g.drawString("Page: 1", 150, 30);
       g.setColor(java.awt.Color.BLUE);
       g.drawString("Page Down : 1", 50, (int)(pf.getImageableHeight() - 20));
-      return Printable.PAGE_EXISTS;
+      return Printable.PAGE_EXISTS; // Signal: "Page drawn, ask for next"
     }
 
-    // Multiple pages case
+    // CASE 2: Multiple pages document
+    // Check if requested page is beyond the last page
     if (pageIndex > pageBreaks.length) {
-      return Printable.NO_SUCH_PAGE;
+      return Printable.NO_SUCH_PAGE; // Signal: "No more pages"
     }
 
+    // Calculate which lines belong to THIS page
+    // Example: 50 lines total, 20 per page, pageIndex = 1
+    //   start = pageBreaks[0] = 20 (page 1 starts at line 20)
+    //   end = pageBreaks[1] = 40 (page 1 ends at line 40)
     int start = (pageIndex == 0) ? 0 : pageBreaks[pageIndex - 1];
     int end = (pageIndex == pageBreaks.length)
         ? textLines.length : pageBreaks[pageIndex];
 
-    // Reset y for each page
-    y = 50;
+    // Draw only the lines that belong to this page
+    y = 50; // Reset y position for each page
     for (int line = start; line < end; line++) {
       y += lineHeight;
       g.drawString(textLines[line], x, y);

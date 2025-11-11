@@ -11,16 +11,22 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.text.JTextComponent;
 import javax.swing.SwingConstants;
 
 public class FontDialog {
   private JFrame parent;
-  private JTextArea textArea;
+  private JTextComponent textComponent;
   private JDialog fontDialog;
 
   public FontDialog(JFrame parent, JTextArea textArea) {
     this.parent = parent;
-    this.textArea = textArea;
+    this.textComponent = textArea;
+  }
+
+  public FontDialog(JFrame parent, javax.swing.JTextPane textPane) {
+    this.parent = parent;
+    this.textComponent = textPane;
   }
 
   public void showFontDialog() {
@@ -128,7 +134,7 @@ public class FontDialog {
                                    JComboBox<String> styleComboBox,
                                    JComboBox<Integer> sizeComboBox,
                                    JLabel previewLabel) {
-    Font currentFont = textArea.getFont();
+    Font currentFont = textComponent.getFont();
     fontComboBox.setSelectedItem(currentFont.getFamily());
     styleComboBox.setSelectedIndex(currentFont.getStyle());
     sizeComboBox.setSelectedItem(currentFont.getSize());
@@ -160,7 +166,7 @@ public class FontDialog {
     int size = parseFontSize(sizeComboBox.getEditor().getItem());
 
     Font font = new Font(fontName, style, size);
-    textArea.setFont(font);
+    textComponent.setFont(font);
   }
 
   private static int parseFontSize(Object sizeInput) {
