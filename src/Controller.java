@@ -8,47 +8,46 @@ public class Controller implements ActionListener {
   private Viewer viewer;
   private SaveDocumentModel saveDocumentModel;
   private OpenDocumentModel openDocumentModel;
-  private Map<ActionCommand, Action> commandToAction;
+  private Map<ActionCommand, Action> actionsRegistry;
   private Action defaultAction;
 
   public Controller(Viewer viewer) {
     this.viewer = viewer;
     saveDocumentModel = new SaveDocumentModel();
     openDocumentModel = new OpenDocumentModel();
-    
+
     setupActions();
   }
 
   private void setupActions() {
-    commandToAction = new HashMap<>();
-    Action[] actions = {
-        new NewDocumentAction(viewer, saveDocumentModel),
-        new OpenDocumentAction(viewer, openDocumentModel),
-        new SaveDocumentAction(viewer, saveDocumentModel),
-        new SaveDocumentAsAction(viewer, saveDocumentModel),
-        new CutAction(viewer),
-        new CopyAction(viewer),
-        new PasteAction(viewer),
-        new SelectAllAction(viewer),
-        new ShowFindDialogAction(viewer),
-        new ShowReplaceDialogAction(viewer),
-        new RequestExitAction(viewer),
-        new AppendTimestampAction(viewer),
-        new PrintDocumentAction(viewer),
-        new WordWrapAction(viewer),
-        new ShowTextColorDialogAction(viewer),
-        new ShowViewHelpDialogAction(viewer)
-    };
-
-    for (Action action : actions) {
-      commandToAction.put(action.getActionCommand(), action);
-    }
+    actionsRegistry = new HashMap<>();
+    
+    registerAction(new NewDocumentAction(viewer, saveDocumentModel));
+    registerAction(new OpenDocumentAction(viewer, openDocumentModel));
+    registerAction(new SaveDocumentAction(viewer, saveDocumentModel));
+    registerAction(new SaveDocumentAsAction(viewer, saveDocumentModel));
+    registerAction(new CutAction(viewer));
+    registerAction(new CopyAction(viewer));
+    registerAction(new PasteAction(viewer));
+    registerAction(new SelectAllAction(viewer));
+    registerAction(new ShowFindDialogAction(viewer));
+    registerAction(new ShowReplaceDialogAction(viewer));
+    registerAction(new RequestExitAction(viewer));
+    registerAction(new AppendTimestampAction(viewer));
+    registerAction(new PrintDocumentAction(viewer));
+    registerAction(new WordWrapAction(viewer));
+    registerAction(new ShowTextColorDialogAction(viewer));
+    registerAction(new ShowViewHelpDialogAction(viewer));
 
     defaultAction = new ShowUnsupportedOperationPopupAction(viewer);
   }
 
+  private void registerAction(Action action) {
+    actionsRegistry.put(action.getActionCommand(), action);
+  }
+
   private Action getActionByCommand(ActionCommand command) {
-    return commandToAction.getOrDefault(command, defaultAction);
+    return actionsRegistry.getOrDefault(command, defaultAction);
   }
 
   public void actionPerformed(ActionEvent event) {
