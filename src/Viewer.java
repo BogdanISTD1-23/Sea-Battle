@@ -95,7 +95,7 @@ public class Viewer {
     });
     frame.setVisible(true);
   }
-  
+
   private JMenuBar createJMenuBar(Controller controller) {
 
     JMenu fileMenu = createFileMenu(controller);
@@ -784,7 +784,7 @@ public class Viewer {
                               );
   }
 
-  private void setStatus(String text) {
+  public void setStatus(String text) {
     SwingUtilities.invokeLater(() ->
                                statusLabel.setText("Status: " + text)
                               );
@@ -885,33 +885,11 @@ public class Viewer {
     textPane.setText(text + timestamp);
   }
 
-  public void printDocument() {
-    try {
-      String content = textPane.getText();
-      Font font = textPane.getFont();
-      java.awt.Color textColor = textPane.getForeground();
-      java.awt.Image image = null;
-
-      PrintDocument printDoc = new PrintDocument(content, font, image, textColor);
-
-      java.awt.print.PrinterJob job = java.awt.print.PrinterJob.getPrinterJob();
-
-      job.setPrintable(printDoc);
-
-      boolean doPrint = job.printDialog();
-
-      if (doPrint) {
-
-        job.print();
-        setStatus("Printing...");
-      }
-    } catch (java.awt.print.PrinterException ex) {
-      JOptionPane.showMessageDialog(frame,
-          "Error printing document: " + ex.getMessage(),
-          "Print Error",
-          JOptionPane.ERROR_MESSAGE);
-      setStatus("Print Error");
-    }
+  public void showPrintError(String message) {
+    JOptionPane.showMessageDialog(frame,
+    "Error printing document: " + message,
+    "Print Error",
+    JOptionPane.ERROR_MESSAGE);
   }
 
   public Font getCurrentFont() {
