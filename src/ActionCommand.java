@@ -21,7 +21,6 @@ public enum ActionCommand {
   Font,
   TextColor,
   StatusBar,
-  About,
   Replace,
   ViewHelp,
   Unsupported;

@@ -349,8 +349,6 @@ public class Viewer {
     JMenuItem aboutJMenuItem = new JMenuItem("About", iconsLoader.getImageIconByName("about.gif"));
     aboutJMenuItem
         .setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
-    aboutJMenuItem.addActionListener(controller);
-    aboutJMenuItem.setActionCommand(ActionCommand.About.name());
     aboutJMenuItem.addActionListener(e -> JOptionPane.showMessageDialog(
         frame,
         "Stylepad MVC Pattern\nVersion 1.0\nA lightweight text editor demonstrating the MVC pattern.",
