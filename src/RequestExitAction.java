@@ -1,7 +1,3 @@
-import javax.swing.*;
-
-
-
 public class RequestExitAction implements Action {
   private Viewer viewer;
 
@@ -13,12 +9,7 @@ public class RequestExitAction implements Action {
     return ActionCommand.Exit;
   }
 
-
-
   public void execute() {
-
     viewer.requestExit();
-
-
   }
 }
