@@ -809,32 +809,53 @@ public class Viewer {
 
   private void handleExit() {
     if (hasUnsavedChanges()) {
-      File fileToSave = currentFile;
-      if (fileToSave == null) {
-        fileToSave = showFileDialog("Save");
-      }
-      if (fileToSave != null) {
-        // Try to save using Document model first
-        Document contentDocument = contentTextPane();
-        boolean ok = false;
-        if (contentDocument != null) {
-          ok = saveDocumentModel.saveToFile(fileToSave, contentDocument);
+
+        int option = JOptionPane.showConfirmDialog(
+                frame,
+                "Сохранить изменения перед выходом?",
+                "Подтверждение выхода",
+                JOptionPane.YES_NO_CANCEL_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (option == JOptionPane.CANCEL_OPTION) {
+            return;
+        } else if (option == JOptionPane.YES_OPTION) {
+            File fileToSave = currentFile;
+            if (fileToSave == null) {
+                fileToSave = showFileDialog("Save");
+            }
+            if (fileToSave != null) {
+                Document contentDocument = contentTextPane();
+                boolean ok = false;
+                if (contentDocument != null) {
+                    ok = saveDocumentModel.saveToFile(fileToSave, contentDocument);
+                }
+                if (!ok) {
+                    ok = writeToFile(fileToSave, inMemoryBuffer);
+                }
+                if (ok) {
+                    setCurrentFile(fileToSave);
+                    markSaved();
+                } else {
+
+                    return;
+                }
+            } else {
+
+                return;
+            }
         }
-        // Fallback to string-based save if Document save failed
-        if (!ok) {
-          ok = writeToFile(fileToSave, inMemoryBuffer);
-        }
-        if (ok) {
-          setCurrentFile(fileToSave);
-          markSaved();
-        }
-      }
+
     }
+
+    
     if (frame != null) {
-      frame.dispose();
+        frame.dispose();
     }
     System.exit(0);
-  }
+}
+
 
   private boolean writeToFile(File file, String text) {
     java.io.PrintWriter out = null;
@@ -896,6 +917,11 @@ public class Viewer {
   public Font getCurrentFont() {
     return textPane.getFont();
   }
+
+  public JFrame getMainFrame() {
+    return frame;
+  }
+
 
   public void showUnsupportedOperationPopup() {
     JOptionPane.showMessageDialog(frame, "Unsupported operation", "Warning", JOptionPane.WARNING_MESSAGE);
