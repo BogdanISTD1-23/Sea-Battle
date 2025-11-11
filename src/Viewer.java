@@ -40,7 +40,6 @@ import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.JTextPane;
 
-
 public class Viewer {
   private JTextPane textPane;
   private JFileChooser fileChooser;
@@ -156,7 +155,6 @@ public class Viewer {
     testDocument.addActionListener(controller);
     testDocument.setActionCommand(ActionCommand.TestDocument.name());
 
-
     JMenu fileMenu = new JMenu("File");
     fileMenu.setMnemonic('F');
     fileMenu.add(newDocument);
@@ -263,7 +261,8 @@ public class Viewer {
     fontJMenuItem.setActionCommand(ActionCommand.Font.name());
 
     JMenuItem textColorJMenuItem = new JMenuItem("Text Color", new ImageIcon("images/color.gif"));
-    textColorJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
+    textColorJMenuItem
+        .setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     textColorJMenuItem.addActionListener(controller);
     textColorJMenuItem.setActionCommand(ActionCommand.TextColor.name());
 
@@ -281,18 +280,11 @@ public class Viewer {
     align.add(alignCenter);
     align.add(alignRight);
 
-    JCheckBoxMenuItem wrapItem = new JCheckBoxMenuItem("Word Wrap");
-    wrapItem.setSelected(true);
-    wrapItem.addActionListener(controller);
-    wrapItem.setActionCommand(ActionCommand.WordWrap.name());
-
     JMenu formatMenu = new JMenu("Format");
     formatMenu.setMnemonic('F');
     formatMenu.add(fontJMenuItem);
     formatMenu.add(textColorJMenuItem);
     formatMenu.add(align);
-    formatMenu.add(new JSeparator());
-    formatMenu.add(wrapItem);
 
     return formatMenu;
   }
@@ -334,7 +326,6 @@ public class Viewer {
     colorSubMenu.add(blueColor);
     colorSubMenu.add(redColor);
 
-
     JMenu viewMenu = new JMenu("View");
     viewMenu.setMnemonic('V');
     viewMenu.add(viewJMenuItem);
@@ -346,20 +337,21 @@ public class Viewer {
 
   private JMenu createHelpMenu(Controller controller) {
     JMenuItem viewHelpJMenuItem = new JMenuItem("View Help", new ImageIcon("images/help.gif"));
-    viewHelpJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
+    viewHelpJMenuItem
+        .setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     viewHelpJMenuItem.addActionListener(controller);
     viewHelpJMenuItem.setActionCommand(ActionCommand.ViewHelp.name());
 
     JMenuItem aboutJMenuItem = new JMenuItem("About", new ImageIcon("images/about.gif"));
-    aboutJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
+    aboutJMenuItem
+        .setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     aboutJMenuItem.addActionListener(controller);
     aboutJMenuItem.setActionCommand(ActionCommand.About.name());
     aboutJMenuItem.addActionListener(e -> JOptionPane.showMessageDialog(
-                                       frame,
-                                       "Stylepad MVC Pattern\nVersion 1.0\nA lightweight text editor demonstrating the MVC pattern.",
-                                       "About",
-                                       JOptionPane.INFORMATION_MESSAGE
-                                     ));
+        frame,
+        "Stylepad MVC Pattern\nVersion 1.0\nA lightweight text editor demonstrating the MVC pattern.",
+        "About",
+        JOptionPane.INFORMATION_MESSAGE));
 
     JMenu helpMenu = new JMenu("Help");
     helpMenu.setMnemonic('H');
@@ -419,7 +411,7 @@ public class Viewer {
     JLabel zoomLabel = new JLabel("Zoom:");
     zoomLabel.setFont(footerFont);
 
-    String[] zoomOptions = {"25%", "50%", "75%", "100%", "125%", "150%", "200%"};
+    String[] zoomOptions = { "25%", "50%", "75%", "100%", "125%", "150%", "200%" };
     zoomCombo = new JComboBox<>(zoomOptions);
     zoomCombo.setEditable(true);
     zoomCombo.setSelectedItem("100%");
@@ -439,15 +431,11 @@ public class Viewer {
     return footerPanel;
   }
 
-
-
   public void toggleStatusBar() {
     if (footerPanel != null) {
-      footerPanel.setVisible(!footerPanel.isVisible()); 
+      footerPanel.setVisible(!footerPanel.isVisible());
     }
   }
-
-
 
   private JLabel createLabel(String text, Font font) {
     JLabel label = new JLabel(text);
@@ -459,13 +447,11 @@ public class Viewer {
   private JToolBar createToolBar(Controller controller) {
     JToolBar toolBar = new JToolBar();
 
-
     JButton newButton = new JButton(new ImageIcon("images/new.gif"));
     newButton.setToolTipText("New Document");
     newButton.setActionCommand(ActionCommand.NewDocument.name());
     newButton.addActionListener(controller);
     toolBar.add(newButton);
-
 
     JButton openButton = new JButton(new ImageIcon("images/open.gif"));
     openButton.setToolTipText("Open File");
@@ -473,13 +459,11 @@ public class Viewer {
     openButton.addActionListener(controller);
     toolBar.add(openButton);
 
-
     JButton saveButton = new JButton(new ImageIcon("images/save.gif"));
     saveButton.setToolTipText("Save File");
     saveButton.setActionCommand(ActionCommand.SaveDocument.name());
     saveButton.addActionListener(controller);
     toolBar.add(saveButton);
-
 
     JButton printButton = new JButton(new ImageIcon("images/print.gif"));
     printButton.setToolTipText("Print Document");
@@ -487,9 +471,7 @@ public class Viewer {
     printButton.addActionListener(controller);
     toolBar.add(printButton);
 
-
     toolBar.addSeparator();
-
 
     JButton cutButton = new JButton(new ImageIcon("images/cut.gif"));
     cutButton.setToolTipText("Cut");
@@ -497,13 +479,11 @@ public class Viewer {
     cutButton.addActionListener(controller);
     toolBar.add(cutButton);
 
-
     JButton copyButton = new JButton(new ImageIcon("images/copy.gif"));
     copyButton.setToolTipText("Copy");
     copyButton.setActionCommand(ActionCommand.Copy.name());
     copyButton.addActionListener(controller);
     toolBar.add(copyButton);
-
 
     JButton pasteButton = new JButton(new ImageIcon("images/past.gif"));
     pasteButton.setToolTipText("Paste");
@@ -534,6 +514,7 @@ public class Viewer {
           popupMenu.show(e.getComponent(), e.getX(), e.getY());
         }
       }
+
       public void mouseReleased(MouseEvent e) {
         if (e.isPopupTrigger()) {
           popupMenu.show(e.getComponent(), e.getX(), e.getY());
@@ -543,11 +524,6 @@ public class Viewer {
     JScrollPane scrollPane = new JScrollPane(textPane);
     return scrollPane;
   }
-
-  public void setWordWrap(boolean enabled) {
-    // This method is kept for compatibility but JTextPane wraps text by default
-  }
-
 
   public boolean canUndo() {
     return undoManager.canUndo();
@@ -590,17 +566,17 @@ public class Viewer {
   }
 
   public boolean showNewDocumentDialog() {
-    String[] options = {"Yes", "No", "Cancel"};
+    String[] options = { "Yes", "No", "Cancel" };
 
     int answer = JOptionPane.showOptionDialog(null,
-                 "Would you like to save "
-                 + "into file?",
-                 "New Document",
-                 JOptionPane.YES_NO_CANCEL_OPTION,
-                 JOptionPane.QUESTION_MESSAGE,
-                 null,
-                 options,
-                 options[2]);
+        "Would you like to save "
+            + "into file?",
+        "New Document",
+        JOptionPane.YES_NO_CANCEL_OPTION,
+        JOptionPane.QUESTION_MESSAGE,
+        null,
+        options,
+        options[2]);
 
     if (answer == 0) {
       return true;
@@ -703,8 +679,7 @@ public class Viewer {
         textPane.getSelectionStart(),
         textPane.getSelectionEnd() - textPane.getSelectionStart(),
         attrs,
-        false
-    );
+        false);
   }
 
   public void showTextColorDialog() {
@@ -745,12 +720,15 @@ public class Viewer {
       public void insertUpdate(DocumentEvent e) {
         onDocumentChanged();
       }
+
       public void removeUpdate(DocumentEvent e) {
         onDocumentChanged();
       }
+
       public void changedUpdate(DocumentEvent e) {
         onDocumentChanged();
       }
+
       private void onDocumentChanged() {
         updateLength();
         inMemoryBuffer = textPane.getText();
@@ -783,7 +761,8 @@ public class Viewer {
             float newSize = 35 * percent / 100f;
             applyZoom(newSize);
           }
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException ignored) {
+        }
       }
     });
 
@@ -799,8 +778,10 @@ public class Viewer {
   }
 
   private void applyZoom(float newSize) {
-    if (newSize < 8) newSize = 8;
-    if (newSize > 200) newSize = 200;
+    if (newSize < 8)
+      newSize = 8;
+    if (newSize > 200)
+      newSize = 200;
 
     Font newFont = textPane.getFont().deriveFont(newSize);
     SwingUtilities.invokeLater(() -> textPane.setFont(newFont));
@@ -816,21 +797,21 @@ public class Viewer {
 
   private void updateLength() {
     int length = textPane.getText().length();
-    SwingUtilities.invokeLater(() ->
-                               lengthLabel.setText("Length: " + length + " chars")
-                              );
+    SwingUtilities.invokeLater(() -> {
+      lengthLabel.setText("Length: " + length + " chars");
+    });
   }
 
   public void setStatus(String text) {
-    SwingUtilities.invokeLater(() ->
-                               statusLabel.setText("Status: " + text)
-                              );
+    SwingUtilities.invokeLater(() -> {
+      statusLabel.setText("Status: " + text);
+    });
   }
 
   private void setCursorPosition(int line, int column) {
-    SwingUtilities.invokeLater(() ->
-                               cursorLabel.setText("Line: " + line + ", Column: " + column)
-                              );
+    SwingUtilities.invokeLater(() -> {
+      cursorLabel.setText("Line: " + line + ", Column: " + column);
+    });
   }
 
   public void markSaved() {
@@ -839,45 +820,46 @@ public class Viewer {
   }
 
   private void setFileNameLabel(String name) {
-    SwingUtilities.invokeLater(() ->
-                               fileNameLabel.setText("File: " + name)
-                              );
+    SwingUtilities.invokeLater(() -> fileNameLabel.setText("File: " + name));
   }
 
   private void handleExit() {
-      if (!hasUnsavedChanges()) {
-          exitApp();
-      } else {
-          int option = JOptionPane.showConfirmDialog(frame,
-              "Do you want to save changes before exiting?",
-              "Exit Confirmation",
-              JOptionPane.YES_NO_CANCEL_OPTION,
-              JOptionPane.QUESTION_MESSAGE
-          );
+    if (!hasUnsavedChanges()) {
+      exitApp();
+    } else {
+      int option = JOptionPane.showConfirmDialog(frame,
+          "Do you want to save changes before exiting?",
+          "Exit Confirmation",
+          JOptionPane.YES_NO_CANCEL_OPTION,
+          JOptionPane.QUESTION_MESSAGE);
 
-          if (option == JOptionPane.CANCEL_OPTION) return;
-          else if (option == JOptionPane.YES_OPTION) {
-              File fileToSave = currentFile;
-              if (fileToSave == null) fileToSave = showFileDialog("Save");
-              if (fileToSave != null) {
-                  Document contentDocument = contentTextPane();
-                  boolean ok = contentDocument != null && saveDocumentModel.saveToFile(fileToSave, contentDocument);
-                  if (!ok) ok = writeToFile(fileToSave, inMemoryBuffer);
-                  if (ok) {
-                      setCurrentFile(fileToSave);
-                      markSaved();
-                      exitApp();
-                  }
-              }
-          } else if (option == JOptionPane.NO_OPTION) {
-              exitApp();
+      if (option == JOptionPane.CANCEL_OPTION)
+        return;
+      if (option == JOptionPane.YES_OPTION) {
+        File fileToSave = currentFile;
+        if (fileToSave == null)
+          fileToSave = showFileDialog("Save");
+        if (fileToSave != null) {
+          Document contentDocument = contentTextPane();
+          boolean ok = contentDocument != null && saveDocumentModel.saveToFile(fileToSave, contentDocument);
+          if (!ok) {
+            ok = writeToFile(fileToSave, inMemoryBuffer);
+          } else {
+            setCurrentFile(fileToSave);
+            markSaved();
+            exitApp();
           }
+        }
+      } else if (option == JOptionPane.NO_OPTION) {
+        exitApp();
       }
+    }
   }
 
   private void exitApp() {
-      if (frame != null) frame.dispose();
-      System.exit(0);
+    if (frame != null)
+      frame.dispose();
+    System.exit(0);
   }
 
   private boolean writeToFile(File file, String text) {
@@ -908,12 +890,11 @@ public class Viewer {
     textPane.setText(text + timestamp);
   }
 
-
   public void showPrintError(String message) {
     JOptionPane.showMessageDialog(frame,
-    "Error printing document: " + message,
-    "Print Error",
-    JOptionPane.ERROR_MESSAGE);
+        "Error printing document: " + message,
+        "Print Error",
+        JOptionPane.ERROR_MESSAGE);
   }
 
   public Font getCurrentFont() {
