@@ -217,7 +217,11 @@ public class Viewer {
     JMenuItem replaceJMenuItem = new JMenuItem("Replace...", new ImageIcon("images/find.gif"));
     replaceJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK));
     replaceJMenuItem.addActionListener(controller);
+<<<<<<< HEAD
     replaceJMenuItem.setActionCommand(ActionCommand.Replace.name());
+=======
+    replaceJMenuItem.setActionCommand(ActionCommands.REPLACE);
+>>>>>>> ecb97953ba17d7a7fa0a60e489eab63517102eed
 
     JMenuItem goJMenuItem = new JMenuItem("Go", new ImageIcon("images/go.gif"));
     goJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_G, ActionEvent.CTRL_MASK));

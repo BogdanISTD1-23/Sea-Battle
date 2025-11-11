@@ -87,6 +87,7 @@ public class Controller implements ActionListener {
       viewer.paste();
     } else if(command.equals(ActionCommand.SelectAll)) {
       viewer.selectAll();
+<<<<<<< HEAD
     } else if(command.equals(ActionCommand.Find) || command.equals(ActionCommand.FindMore)) {
       viewer.showFindDialog();
     } else if(command.equals(ActionCommand.Replace)){
@@ -94,6 +95,15 @@ public class Controller implements ActionListener {
     } else if(command.equals(ActionCommand.Exit)) {
       viewer.requestExit();
     } else if(command.equals(ActionCommand.Timestamp)) {
+=======
+    } else if(command.equals(ActionCommands.EXIT)) {
+      viewer.requestExit();
+    } else if(command.equals(ActionCommands.FIND) || command.equals(ActionCommands.FIND_MORE)) {
+      viewer.showFindDialog();
+    } else if(command.equals(ActionCommands.REPLACE)){
+      viewer.showReplaceDialog();
+    } else if(command.equals(ActionCommands.TIMESTAMP)) {
+>>>>>>> ecb97953ba17d7a7fa0a60e489eab63517102eed
       viewer.appendTimestamp();
     } else if(command.equals(ActionCommand.PrintDocument)) {
       viewer.printDocument();

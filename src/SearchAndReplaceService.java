@@ -118,7 +118,11 @@ public class SearchAndReplaceService {
     lastQuery = queryField.getText();
     caseSensitive = caseBox.isSelected();
     wholeWords = wholeBox.isSelected();
-    lastPosition = textComponent.getSelectedText() != null ? textComponent.getSelectionStart() : textComponent.getCaretPosition();
+    if (textComponent.getSelectedText() != null) {
+      lastPosition = textComponent.getSelectionEnd();
+    } else {
+      lastPosition = textComponent.getCaretPosition();
+    }
   }
 
   private boolean findFirst() {
@@ -230,6 +234,8 @@ public class SearchAndReplaceService {
       updateOptions(findField, caseBox, wholeBox);
       int count = replaceAll(replaceField.getText());
       JOptionPane.showMessageDialog(dialog, "Replaced " + count + " occurrence(s)");
+      findField.setText("");
+      replaceField.setText("");
     });
 
     close.addActionListener(e -> dialog.setVisible(false));
