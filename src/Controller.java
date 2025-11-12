@@ -8,6 +8,7 @@ public class Controller implements ActionListener {
   private Viewer viewer;
   private SaveDocumentModel saveDocumentModel;
   private OpenDocumentModel openDocumentModel;
+  private TempFileBufferModel tempFileBufferModel;
   private Map<ActionCommand, Action> actionsRegistry;
   private Action defaultAction;
 
@@ -15,6 +16,7 @@ public class Controller implements ActionListener {
     this.viewer = viewer;
     saveDocumentModel = new SaveDocumentModel();
     openDocumentModel = new OpenDocumentModel();
+    tempFileBufferModel = viewer.getTempFileBufferModel();
 
     setupActions();
   }
@@ -24,8 +26,8 @@ public class Controller implements ActionListener {
     
     registerAction(new NewDocumentAction(viewer, saveDocumentModel));
     registerAction(new OpenDocumentAction(viewer, openDocumentModel));
-    registerAction(new SaveDocumentAction(viewer, saveDocumentModel));
-    registerAction(new SaveDocumentAsAction(viewer, saveDocumentModel));
+    registerAction(new SaveDocumentAction(viewer, saveDocumentModel, tempFileBufferModel));
+    registerAction(new SaveDocumentAsAction(viewer, saveDocumentModel, tempFileBufferModel));
     registerAction(new CutAction(viewer));
     registerAction(new CopyAction(viewer));
     registerAction(new PasteAction(viewer));

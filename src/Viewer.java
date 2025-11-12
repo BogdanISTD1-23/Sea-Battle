@@ -50,7 +50,7 @@ public class Viewer {
 
   private JFrame frame;
   private File currentFile;
-  private String inMemoryBuffer;
+  private TempFileBufferModel tempFileBufferModel;
   private boolean modified;
   private SearchAndReplaceService searchService;
 
@@ -65,10 +65,10 @@ public class Viewer {
 
   public Viewer() {
     iconsLoader = new IconsLoader();
+    tempFileBufferModel = new TempFileBufferModel();
     Controller controller = new Controller(this);
     saveDocumentModel = new SaveDocumentModel();
     createGUI(controller);
-    inMemoryBuffer = "";
   }
 
   private void createGUI(Controller controller) {
@@ -590,7 +590,7 @@ public class Viewer {
 
   public void update(String text) {
     textPane.setText(text);
-    inMemoryBuffer = text;
+    tempFileBufferModel.updateBuffer(text);
     modified = false;
     markSaved();
   }
@@ -601,7 +601,7 @@ public class Viewer {
         int length = document.getLength();
         String text = document.getText(0, length);
         textPane.setText(text);
-        inMemoryBuffer = text;
+        tempFileBufferModel.initializeFromFile(text);
         modified = false;
         markSaved();
       } catch (javax.swing.text.BadLocationException e) {
@@ -620,7 +620,7 @@ public class Viewer {
 
   public void clearDocument() {
     textPane.setText("");
-    inMemoryBuffer = "";
+    tempFileBufferModel.resetBuffer();
     modified = false;
     setCurrentFile(null);
   }
@@ -655,7 +655,11 @@ public class Viewer {
   }
 
   public String getInMemoryBuffer() {
-    return inMemoryBuffer;
+    return tempFileBufferModel.getBufferContent();
+  }
+
+  public TempFileBufferModel getTempFileBufferModel() {
+    return tempFileBufferModel;
   }
 
   public void cut() {
@@ -733,7 +737,8 @@ public class Viewer {
 
       private void onDocumentChanged() {
         updateLength();
-        inMemoryBuffer = textPane.getText();
+        String currentText = textPane.getText();
+        tempFileBufferModel.updateBuffer(currentText);
         modified = true;
         setStatus("Modified");
       }
@@ -843,14 +848,20 @@ public class Viewer {
           fileToSave = showFileDialog("Save");
         if (fileToSave != null) {
           Document contentDocument = contentTextPane();
-          boolean ok = contentDocument != null && saveDocumentModel.saveToFile(fileToSave, contentDocument);
-          if (!ok) {
-            ok = writeToFile(fileToSave, inMemoryBuffer);
-          } else {
+          boolean ok = tempFileBufferModel.saveFromBuffer(fileToSave, contentDocument, saveDocumentModel);
+          if (ok) {
             setCurrentFile(fileToSave);
             markSaved();
             exitApp();
+          } else {
+            JOptionPane.showMessageDialog(frame,
+                "Failed to save document",
+                "Save Error",
+                JOptionPane.ERROR_MESSAGE);
+            return;
           }
+        } else {
+          return;
         }
       } else if (option == JOptionPane.NO_OPTION) {
         exitApp();
@@ -864,22 +875,6 @@ public class Viewer {
     System.exit(0);
   }
 
-  private boolean writeToFile(File file, String text) {
-    java.io.PrintWriter out = null;
-    try {
-      out = new java.io.PrintWriter(new java.io.FileWriter(file));
-      out.println(text);
-      out.flush();
-      return true;
-    } catch (java.io.IOException ioe) {
-      System.out.println(ioe);
-      return false;
-    } finally {
-      if (out != null) {
-        out.close();
-      }
-    }
-  }
 
   public void requestExit() {
     handleExit();
