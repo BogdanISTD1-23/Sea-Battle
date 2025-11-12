@@ -1,5 +1,4 @@
 import java.io.File;
-
 import javax.swing.text.Document;
 
 public class OpenDocumentAction implements Action {
