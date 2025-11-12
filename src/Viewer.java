@@ -569,27 +569,6 @@ public class Viewer {
     return null;
   }
 
-  public boolean showNewDocumentDialog() {
-    String[] options = { "Yes", "No", "Cancel" };
-
-    int answer = JOptionPane.showOptionDialog(null,
-        "Would you like to save "
-            + "into file?",
-        "New Document",
-        JOptionPane.YES_NO_CANCEL_OPTION,
-        JOptionPane.QUESTION_MESSAGE,
-        null,
-        options,
-        options[2]);
-
-    if (answer == 0) {
-      return true;
-    } else if (answer == 1) {
-      textPane.setText("");
-    }
-    return false;
-  }
-
   public void update(String text) {
     textPane.setText(text);
     tempFileBufferModel.updateBuffer(text);
