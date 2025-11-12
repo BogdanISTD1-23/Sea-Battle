@@ -1,7 +1,6 @@
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.Map;
-import java.util.HashMap;
+import java.util.EnumMap;
 
 public class Controller implements ActionListener {
 
@@ -9,7 +8,7 @@ public class Controller implements ActionListener {
   private SaveDocumentModel saveDocumentModel;
   private OpenDocumentModel openDocumentModel;
   private TempFileBufferModel tempFileBufferModel;
-  private Map<ActionCommand, Action> actionsRegistry;
+  private EnumMap<ActionCommand, Action> actionsRegistry;
   private Action defaultAction;
 
   public Controller(Viewer viewer) {
@@ -22,8 +21,8 @@ public class Controller implements ActionListener {
   }
 
   private void setupActions() {
-    actionsRegistry = new HashMap<>();
-    
+    actionsRegistry = new EnumMap<>(ActionCommand.class);
+
     registerAction(new NewDocumentAction(viewer, saveDocumentModel));
     registerAction(new OpenDocumentAction(viewer, openDocumentModel));
     registerAction(new SaveDocumentAction(viewer, saveDocumentModel, tempFileBufferModel));
