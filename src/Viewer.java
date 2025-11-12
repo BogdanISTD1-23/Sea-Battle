@@ -98,7 +98,9 @@ public class Viewer {
     frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
     frame.addWindowListener(new WindowAdapter() {
       public void windowClosing(WindowEvent e) {
-        handleExit();
+        if (handleExit()) {
+          exitApp();
+        }
       }
     });
   }
@@ -830,45 +832,47 @@ public class Viewer {
     SwingUtilities.invokeLater(() -> fileNameLabel.setText("File: " + name));
   }
 
-  private void handleExit() {
+  public boolean handleExit() {
     if (!hasUnsavedChanges()) {
-      exitApp();
-    } else {
-      int option = JOptionPane.showConfirmDialog(frame,
-          "Do you want to save changes before exiting?",
-          "Exit Confirmation",
-          JOptionPane.YES_NO_CANCEL_OPTION,
-          JOptionPane.QUESTION_MESSAGE);
+      return true;
+    }
 
-      if (option == JOptionPane.CANCEL_OPTION)
-        return;
-      if (option == JOptionPane.YES_OPTION) {
-        File fileToSave = currentFile;
-        if (fileToSave == null)
-          fileToSave = showFileDialog("Save");
-        if (fileToSave != null) {
-          Document contentDocument = contentTextPane();
-          boolean ok = tempFileBufferModel.saveFromBuffer(fileToSave, contentDocument, saveDocumentModel);
-          if (ok) {
-            setCurrentFile(fileToSave);
-            markSaved();
-            exitApp();
-          } else {
-            JOptionPane.showMessageDialog(frame,
-                "Failed to save document",
-                "Save Error",
-                JOptionPane.ERROR_MESSAGE);
-            return;
-          }
-        } else {
-          return;
-        }
-      } else if (option == JOptionPane.NO_OPTION) {
-        exitApp();
+    int option = JOptionPane.showConfirmDialog(frame,
+        "You have unsaved changes. Do you want to save before exiting?",
+        "Unsaved Changes",
+        JOptionPane.YES_NO_CANCEL_OPTION,
+        JOptionPane.WARNING_MESSAGE);
+
+    if (option == JOptionPane.CANCEL_OPTION) {
+      return false;
+    }
+
+    if (option == JOptionPane.YES_OPTION) {
+      File current = currentFile;
+      if (current == null) {
+        current = showFileDialog("Save");
+      }
+
+      if (current == null) {
+        return false;
+      }
+
+      Document contentDocument = contentTextPane();
+      boolean ok = tempFileBufferModel.saveFromBuffer(current, contentDocument, saveDocumentModel);
+      if (ok) {
+        setCurrentFile(current);
+        markSaved();
+        return true;
+      } else {
+        JOptionPane.showMessageDialog(frame,
+            "Failed to save document. Exit cancelled.",
+            "Save Error",
+            JOptionPane.ERROR_MESSAGE);
+        return false;
       }
     }
+    return true;
   }
-
   private void exitApp() {
     if (frame != null)
       frame.dispose();
