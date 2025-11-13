@@ -79,13 +79,13 @@ public class Viewer {
           exitApp();
         }
       }
-      
+
       public void windowDeactivated(WindowEvent e) {
         if (tempFileBufferModel != null) {
           tempFileBufferModel.saveOnWindowDeactivated();
         }
       }
-      
+
       public void windowIconified(WindowEvent e) {
         if (tempFileBufferModel != null) {
           tempFileBufferModel.forceSave();
@@ -327,8 +327,10 @@ public class Viewer {
   }
 
   public void requestExit() {
-    handleExit();
-  }
+    if (handleExit()) {
+        exitApp();
+    }
+}
 
   public void appendText(String text) {
     editorArea.getTextPane().setText(editorArea.getTextPane().getText() + text);
