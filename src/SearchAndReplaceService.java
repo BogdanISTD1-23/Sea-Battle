@@ -174,13 +174,17 @@ public class SearchAndReplaceService {
 
     int found = -1;
     int pos = 0;
-    while (true) {
+    int maxIterations = document.length();
+    int iterations = 0;
+
+    while (iterations < maxIterations) {
       pos = indexOf(document, query, pos);
       if (pos == -1 || pos >= caret) {
         break;
       }
       found = pos;
       pos++;
+      iterations++;
     }
 
     if (found >= 0) {
@@ -190,13 +194,15 @@ public class SearchAndReplaceService {
     }
 
     pos = 0;
-    while (true) {
+    iterations = 0;
+    while (iterations < maxIterations) {
       pos = indexOf(document, query, pos);
       if (pos == -1) {
         break;
       }
       found = pos;
       pos++;
+      iterations++;
     }
     if (found >= 0) {
       select(found, lastQuery.length());
@@ -355,8 +361,10 @@ public class SearchAndReplaceService {
     StringBuilder result = new StringBuilder(document);
     int count = 0;
     int offset = 0;
+    int maxIterations = document.length();
+    int iterations = 0;
 
-    while (true) {
+    while (iterations < maxIterations) {
       int index = indexOf(processedDoc, query, offset);
       if (index < 0) {
         break;
@@ -365,6 +373,7 @@ public class SearchAndReplaceService {
       processedDoc = caseSensitive ? result.toString() : result.toString().toLowerCase();
       offset = index + replacement.length();
       count++;
+      iterations++;
     }
 
     if (count > 0) {
