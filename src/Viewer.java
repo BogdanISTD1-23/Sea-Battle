@@ -16,8 +16,6 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.undo.UndoManager;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import javax.swing.text.Document;
 import javax.swing.JTextPane;
 
@@ -307,31 +305,31 @@ public class Viewer {
       return false;
     }
 
-    if (option == JOptionPane.YES_OPTION) {
-      File current = currentFile;
-      if (current == null) {
-        current = showFileDialog("Save");
-      }
+    if (option != JOptionPane.YES_OPTION) {
+      return true;
+    }
 
+    File current = currentFile;
+    if (current == null) {
+      current = showFileDialog("Save");
       if (current == null) {
-        return false;
-      }
-
-      Document contentDocument = contentTextPane();
-      boolean ok = tempFileBufferModel.saveFromBuffer(current, contentDocument, saveDocumentModel);
-      if (ok) {
-        setCurrentFile(current);
-        markSaved();
-        return true;
-      } else {
-        JOptionPane.showMessageDialog(frame,
-            "Failed to save document. Exit cancelled.",
-            "Save Error",
-            JOptionPane.ERROR_MESSAGE);
         return false;
       }
     }
-    return true;
+
+    Document contentDocument = contentTextPane();
+    boolean ok = tempFileBufferModel.saveFromBuffer(current, contentDocument, saveDocumentModel);
+    if (ok) {
+      setCurrentFile(current);
+      markSaved();
+      return true;
+    } else {
+      JOptionPane.showMessageDialog(frame,
+          "Failed to save document. Exit cancelled.",
+          "Save Error",
+          JOptionPane.ERROR_MESSAGE);
+      return false;
+    }
   }
 
   private void exitApp() {
