@@ -358,7 +358,15 @@ public class SearchAndReplaceService {
     return Character.isLetterOrDigit(ch) || ch == '_';
   }
   private void select(int start, int length) {
+    focusTextComponent();
+    setSelectionRange(start, length);
+  }
+
+  private void focusTextComponent() {
     textComponent.requestFocus();
+  }
+
+  private void setSelectionRange(int start, int length) {
     textComponent.setCaretPosition(start);
     textComponent.moveCaretPosition(start + length);
   }
@@ -366,18 +374,37 @@ public class SearchAndReplaceService {
     if (replacement == null) {
       replacement = "";
     }
+    if (textComponent.getSelectedText() == null) {
+      return;
+    }
     try {
-      if (textComponent.getSelectedText() == null) {
-        return;
-      }
-      int start = textComponent.getSelectionStart();
-      int end = textComponent.getSelectionEnd();
-      textComponent.getDocument().remove(start, end - start);
-      textComponent.getDocument().insertString(start, replacement, null);
-      textComponent.setCaretPosition(start + replacement.length());
+      int[] bounds = getSelectionBounds();
+      performTextReplacement(bounds[0], bounds[1], replacement);
     } catch (BadLocationException e) {
       showError("Cannot replace text: " + e.getMessage());
     }
+  }
+
+  private int[] getSelectionBounds() {
+    return new int[]{textComponent.getSelectionStart(), textComponent.getSelectionEnd()};
+  }
+
+  private void performTextReplacement(int start, int end, String replacement) throws BadLocationException {
+    removeText(start, end);
+    insertText(start, replacement);
+    setCaretAfterReplacement(start, replacement);
+  }
+
+  private void removeText(int start, int end) throws BadLocationException {
+    textComponent.getDocument().remove(start, end - start);
+  }
+
+  private void insertText(int start, String replacement) throws BadLocationException {
+    textComponent.getDocument().insertString(start, replacement, null);
+  }
+
+  private void setCaretAfterReplacement(int start, String replacement) {
+    textComponent.setCaretPosition(start + replacement.length());
   }
 
   private int replaceAll(String replacement) {
