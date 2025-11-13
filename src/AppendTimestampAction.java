@@ -1,3 +1,6 @@
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 public class AppendTimestampAction implements Action {
   private Viewer viewer;
 
@@ -10,6 +13,8 @@ public class AppendTimestampAction implements Action {
   }
 
   public void execute() {
-    viewer.appendTimestamp();
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    String timestamp = LocalDateTime.now().format(formatter);
+    viewer.appendText(timestamp);
   }
 }

@@ -4,11 +4,13 @@ import javax.swing.text.Document;
 
 public class SaveDocumentAction implements Action {
   private SaveDocumentModel saveDocumentModel;
+  private TempFileBufferModel tempFileBufferModel;
   private Viewer viewer;
 
-  public SaveDocumentAction(Viewer viewer, SaveDocumentModel saveDocumentModel) {
+  public SaveDocumentAction(Viewer viewer, SaveDocumentModel saveDocumentModel, TempFileBufferModel tempFileBufferModel) {
     this.viewer = viewer;
     this.saveDocumentModel = saveDocumentModel;
+    this.tempFileBufferModel = tempFileBufferModel;
   }
 
   public ActionCommand getActionCommand() {
@@ -22,13 +24,11 @@ public class SaveDocumentAction implements Action {
     }
     if(file != null) {
       Document contentDocument = viewer.contentTextPane();
-      if(contentDocument != null) {
-        boolean result = saveDocumentModel.saveToFile(file, contentDocument);
-        viewer.showResultSaveDocumentIntoModel(result);
-        if(result) {
-          viewer.setCurrentFile(file);
-          viewer.markSaved();
-        }
+      boolean result = tempFileBufferModel.saveFromBuffer(file, contentDocument, saveDocumentModel);
+      viewer.showResultSaveDocumentIntoModel(result);
+      if(result) {
+        viewer.setCurrentFile(file);
+        viewer.markSaved();
       }
     }
   }

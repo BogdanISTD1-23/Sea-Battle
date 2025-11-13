@@ -1,31 +1,31 @@
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.Map;
-import java.util.HashMap;
+import java.util.EnumMap;
 
 public class Controller implements ActionListener {
 
   private Viewer viewer;
   private SaveDocumentModel saveDocumentModel;
   private OpenDocumentModel openDocumentModel;
-  private Map<ActionCommand, Action> actionsRegistry;
-  private Action defaultAction;
+  private TempFileBufferModel tempFileBufferModel;
+  private EnumMap<ActionCommand, Action> actionsRegistry;
 
   public Controller(Viewer viewer) {
     this.viewer = viewer;
     saveDocumentModel = new SaveDocumentModel();
     openDocumentModel = new OpenDocumentModel();
+    tempFileBufferModel = viewer.getTempFileBufferModel();
 
     setupActions();
   }
 
   private void setupActions() {
-    actionsRegistry = new HashMap<>();
-    
+    actionsRegistry = new EnumMap<>(ActionCommand.class);
+
     registerAction(new NewDocumentAction(viewer, saveDocumentModel));
     registerAction(new OpenDocumentAction(viewer, openDocumentModel));
-    registerAction(new SaveDocumentAction(viewer, saveDocumentModel));
-    registerAction(new SaveDocumentAsAction(viewer, saveDocumentModel));
+    registerAction(new SaveDocumentAction(viewer, saveDocumentModel, tempFileBufferModel));
+    registerAction(new SaveDocumentAsAction(viewer, saveDocumentModel, tempFileBufferModel));
     registerAction(new CutAction(viewer));
     registerAction(new CopyAction(viewer));
     registerAction(new PasteAction(viewer));
@@ -38,8 +38,7 @@ public class Controller implements ActionListener {
     registerAction(new ShowTextColorDialogAction(viewer));
     registerAction(new ShowViewHelpDialogAction(viewer));
     registerAction(new ToggleStatusBarAction(viewer));
-
-    defaultAction = new ShowUnsupportedOperationPopupAction(viewer);
+    registerAction(new ShowUnsupportedOperationPopupAction(viewer));
   }
 
   private void registerAction(Action action) {
@@ -47,7 +46,11 @@ public class Controller implements ActionListener {
   }
 
   private Action getActionByCommand(ActionCommand command) {
-    return actionsRegistry.getOrDefault(command, defaultAction);
+    Action action = actionsRegistry.get(command);
+    if (action == null) {
+      return actionsRegistry.get(ActionCommand.Unsupported);
+    }
+    return action;
   }
 
   public void actionPerformed(ActionEvent event) {

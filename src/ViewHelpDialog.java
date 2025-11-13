@@ -50,64 +50,67 @@ public class ViewHelpDialog {
 
     tabbedPane.addTab("File", createCommandsPanelFile());
     tabbedPane.addTab("Edit", createCommandsPanelEdit());
-    tabbedPane.addTab("View", createCommandsPanelView());
     tabbedPane.addTab("Format", createCommandsPanelFormat());
+    tabbedPane.addTab("View", createCommandsPanelView());
     tabbedPane.addTab("Help", createCommandsPanelHelp());
 
     return tabbedPane;
   }
 
   private JPanel createCommandsPanelFile() {
-    JPanel panel = new JPanel();
-    panel.setLayout(new GridLayout(0, 1, 5, 5));
-    panel.add(createInfoLabel("NEW_DOCUMENT: Create a new document (Ctrl + N)"));
-    panel.add(createInfoLabel("OPEN_DOCUMENT: Open an existing file (Ctrl + O)"));
-    panel.add(createInfoLabel("SAVE_DOCUMENT: Save the current document (Ctrl + S)"));
-    panel.add(createInfoLabel("SAVE_DOCUMENT_AS: Save the current document as a new file"));
-    panel.add(createInfoLabel("PRINT_DOCUMENT: Print the document (Ctrl + P)"));
-    panel.add(createInfoLabel("OPEN_IMAGE: Open an image file (Ctrl + I)"));
-    panel.add(createInfoLabel("TEST_DOCUMENT: Run test on document (Ctrl + T)"));
-    panel.add(createInfoLabel("EXIT: Exit the program"));
-    return panel;
+      JPanel panel = new JPanel();
+      panel.setLayout(new GridLayout(0, 1, 5, 5));
+      panel.add(createInfoLabel("New: Create a new document (Ctrl + N)"));
+      panel.add(createInfoLabel("Open: Open an existing file (Ctrl + O)"));
+      panel.add(createInfoLabel("Save: Save the current document (Ctrl + S)"));
+      panel.add(createInfoLabel("Save As: Save the current document as a new file"));
+      panel.add(createInfoLabel("Open Image: Open an image file (Ctrl + I)"));
+      panel.add(createInfoLabel("Print: Print the document (Ctrl + P)"));
+      panel.add(createInfoLabel("Exit: Exit the program"));
+      panel.add(createInfoLabel("Test Document: Run a test on the document (Ctrl + T)"));
+      return panel;
   }
 
   private JPanel createCommandsPanelEdit() {
-    JPanel panel = new JPanel();
-    panel.setLayout(new GridLayout(0, 1, 5, 5));
-    panel.add(createInfoLabel("UNDO: Undo the last action (Ctrl + Z)"));
-    panel.add(createInfoLabel("REDO: Redo the last undone action (Ctrl + Y)"));
-    panel.add(createInfoLabel("CUT: Cut selected text (Ctrl + X)"));
-    panel.add(createInfoLabel("COPY: Copy selected text (Ctrl + C)"));
-    panel.add(createInfoLabel("PASTE: Paste from clipboard (Ctrl + V)"));
-    panel.add(createInfoLabel("CLEAR: Clear all text (Ctrl + D)"));
-    panel.add(createInfoLabel("SELECT_ALL: Select all text (Ctrl + A)"));
-    panel.add(createInfoLabel("TIMESTAMP: Insert current date and time (F5)"));
-    return panel;
-  }
-
-  private JPanel createCommandsPanelView() {
-    JPanel panel = new JPanel();
-    panel.setLayout(new GridLayout(0, 1, 5, 5));
-    panel.add(createInfoLabel("STATUS_BAR: Show or hide the status bar (Ctrl + Shift + V)"));
-    return panel;
+      JPanel panel = new JPanel();
+      panel.setLayout(new GridLayout(0, 1, 5, 5));
+      panel.add(createInfoLabel("Undo: Undo the last action (Ctrl + Z)"));
+      panel.add(createInfoLabel("Redo: Redo the last undone action (Ctrl + Y)"));
+      panel.add(createInfoLabel("Cut: Cut the selected text (Ctrl + X)"));
+      panel.add(createInfoLabel("Copy: Copy the selected text (Ctrl + C)"));
+      panel.add(createInfoLabel("Paste: Paste from the clipboard (Ctrl + V)"));
+      panel.add(createInfoLabel("Clear: Clear all text (Ctrl + D)"));
+      panel.add(createInfoLabel("Find: Find content in document (Ctrl + F)"));
+      panel.add(createInfoLabel("Replace: Replace content in document (Ctrl + H)"));
+      panel.add(createInfoLabel("Select All: Select all text (Ctrl + A)"));
+      panel.add(createInfoLabel("Timestamp: Insert the current date and time (F5)"));
+      return panel;
   }
 
   private JPanel createCommandsPanelFormat() {
     JPanel panel = new JPanel();
     panel.setLayout(new GridLayout(0, 1, 5, 5));
-    panel.add(createInfoLabel("FONT: Change font (Ctrl + Shift + F)"));
-    panel.add(createInfoLabel("TEXT_COLOR: Change text color (Ctrl + Shift + T)"));
-    panel.add(createInfoLabel("WORD_WRAP: Toggle word wrap on/off"));
+    panel.add(createInfoLabel("Font: Change the font of the document (Ctrl + Shift + F)"));
+    panel.add(createInfoLabel("Text Color: Change the text color (Ctrl + Shift + T)"));
+    panel.add(createInfoLabel("Align: Toggle align: Left, Center, Right"));
     return panel;
   }
 
-  private JPanel createCommandsPanelHelp() {
-    JPanel panel = new JPanel();
-    panel.setLayout(new GridLayout(0, 1, 5, 5));
-    panel.add(createInfoLabel("VIEW_HELP: Open help window (Ctrl + Shift + H)"));
-    panel.add(createInfoLabel("ABOUT: Show information about the program (Ctrl + Shift + A)"));
-    return panel;
+  private JPanel createCommandsPanelView() {
+      JPanel panel = new JPanel();
+      panel.setLayout(new GridLayout(0, 1, 5, 5));
+      panel.add(createInfoLabel("Status Bar: Toggle the visibility of the status bar (Ctrl + Shift + V)"));
+      return panel;
   }
+
+  private JPanel createCommandsPanelHelp() {
+      JPanel panel = new JPanel();
+      panel.setLayout(new GridLayout(0, 1, 5, 5));
+      panel.add(createInfoLabel("View Help: Open the help window (Ctrl + Shift + H)"));
+      panel.add(createInfoLabel("About: Show information about the program (Ctrl + Shift + A)"));
+      return panel;
+  }
+
 
   private JLabel createInfoLabel(String text) {
     JLabel label = new JLabel(text);

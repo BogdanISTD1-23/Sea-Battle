@@ -1,9 +1,13 @@
+import java.awt.Image;
 import java.io.File;
 import javax.swing.ImageIcon;
 
 
 public class IconsLoader {
-  private File imagesDir;
+  private static final int ICON_WIDTH = 18;
+  private static final int ICON_HEIGHT = 18;
+
+  private final File imagesDir;
 
   public IconsLoader() {
     imagesDir = findImagesFolder();
@@ -45,6 +49,18 @@ public class IconsLoader {
       System.err.println("Icon " + iconName + " not found.");
       return null;
     }
-    return new ImageIcon(iconFile.getAbsolutePath());
+
+    ImageIcon icon = new ImageIcon(iconFile.getAbsolutePath());
+    Image image = icon.getImage();
+    if (image != null) {
+      int width = image.getWidth(null);
+      int height = image.getHeight(null);
+      if (width > 0 && height > 0
+          && (width != ICON_WIDTH || height != ICON_HEIGHT)) {
+        Image scaledImage = image.getScaledInstance(ICON_WIDTH, ICON_HEIGHT, Image.SCALE_SMOOTH);
+        icon = new ImageIcon(scaledImage);
+      }
+    }
+    return icon;
   }
 }

@@ -48,6 +48,7 @@ public class PrintDocument implements Printable {
 
     if (pageBreaks == null) {
       initTextLines();
+      textLines = wrapTextLines(g, pf.getImageableWidth());
       if (textLines.length == 0) {
         textLines = new String[]{" "};
       }
@@ -64,56 +65,34 @@ public class PrintDocument implements Printable {
           pageBreaks[b] = (b + 1) * linesPerPage;
         }
       } else {
-        pageBreaks = new int[0]; // No page breaks needed (single page document)
+        pageBreaks = new int[0];
       }
     }
 
-    // CASE 1: Single page document (all content fits on one page)
     if (pageBreaks.length == 0) {
-      // If Java asks for page 1, 2, etc., tell it there are no more pages
       if (pageIndex > 0) {
-        return Printable.NO_SUCH_PAGE; // Signal: "This page doesn't exist"
+        return Printable.NO_SUCH_PAGE;
       }
-      // Draw all lines on page 0
-      y = 50; // Start 50 pixels from top
+      y = 50;
       for (int line = 0; line < textLines.length; line++) {
-        y += lineHeight; // Move down one line
-        g.drawString(textLines[line], x, y); // Draw the text
+        y += lineHeight;
+        g.drawString(textLines[line], x, y);
       }
-      // Draw page numbers at top and bottom
-      g.setColor(java.awt.Color.RED);
-      g.drawString("Page: 1", 150, 30);
-      g.setColor(java.awt.Color.BLUE);
-      g.drawString("Page Down : 1", 50, (int)(pf.getImageableHeight() - 20));
-      return Printable.PAGE_EXISTS; // Signal: "Page drawn, ask for next"
     }
 
-    // CASE 2: Multiple pages document
-    // Check if requested page is beyond the last page
     if (pageIndex > pageBreaks.length) {
-      return Printable.NO_SUCH_PAGE; // Signal: "No more pages"
+      return Printable.NO_SUCH_PAGE;
     }
 
-    // Calculate which lines belong to THIS page
-    // Example: 50 lines total, 20 per page, pageIndex = 1
-    //   start = pageBreaks[0] = 20 (page 1 starts at line 20)
-    //   end = pageBreaks[1] = 40 (page 1 ends at line 40)
     int start = (pageIndex == 0) ? 0 : pageBreaks[pageIndex - 1];
     int end = (pageIndex == pageBreaks.length)
         ? textLines.length : pageBreaks[pageIndex];
 
-    // Draw only the lines that belong to this page
-    y = 50; // Reset y position for each page
+    y = 50;
     for (int line = start; line < end; line++) {
       y += lineHeight;
       g.drawString(textLines[line], x, y);
     }
-
-    // Draw page numbers
-    g.setColor(java.awt.Color.RED);
-    g.drawString("Page: " + (pageIndex + 1), 150, 30);
-    g.setColor(java.awt.Color.BLUE);
-    g.drawString("Page Down : " + (pageIndex + 1), 50, (int)(pf.getImageableHeight() - 20));
 
     return Printable.PAGE_EXISTS;
   }
@@ -129,6 +108,74 @@ public class PrintDocument implements Printable {
         }
       }
     }
+  }
+
+  private String[] wrapTextLines(Graphics g, double pageWidth) {
+    if (textLines == null) {
+      initTextLines();
+    }
+
+    java.util.List<String> wrappedLines = new java.util.ArrayList<>();
+    FontMetrics metrics = g.getFontMetrics(font);
+    int maxWidth = (int)pageWidth - 100;
+
+    if (maxWidth <= 0) {
+      maxWidth = 100;
+    }
+
+    for (String line : textLines) {
+      if (line == null || line.isEmpty()) {
+        wrappedLines.add(" ");
+        continue;
+      }
+
+      int lineWidth = metrics.stringWidth(line);
+      if (lineWidth <= maxWidth) {
+        wrappedLines.add(line);
+      } else {
+        String remaining = line;
+        while (remaining != null && remaining.length() > 0) {
+          int charsThatFit = 0;
+          String currentLine = "";
+
+          int low = 0;
+          int high = remaining.length();
+          while (low < high) {
+            int mid = (low + high + 1) / 2;
+            String testLine = remaining.substring(0, mid);
+            int testWidth = metrics.stringWidth(testLine);
+            if (testWidth <= maxWidth) {
+              charsThatFit = mid;
+              currentLine = testLine;
+              low = mid;
+            } else {
+              high = mid - 1;
+            }
+          }
+
+          if (charsThatFit == 0) {
+            charsThatFit = 1;
+            currentLine = remaining.substring(0, 1);
+          }
+
+          if (charsThatFit < remaining.length()) {
+            int lastSpace = currentLine.lastIndexOf(' ');
+            if (lastSpace > 0 && lastSpace >= charsThatFit * 0.6) {
+              charsThatFit = lastSpace + 1;
+              currentLine = remaining.substring(0, charsThatFit);
+            }
+          }
+
+          wrappedLines.add(currentLine.trim());
+          if (charsThatFit >= remaining.length()) {
+            break;
+          }
+          remaining = remaining.substring(charsThatFit).trim();
+        }
+      }
+    }
+
+    return wrappedLines.toArray(new String[0]);
   }
 
 }

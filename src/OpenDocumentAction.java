@@ -1,5 +1,4 @@
 import java.io.File;
-
 import javax.swing.text.Document;
 
 public class OpenDocumentAction implements Action {
@@ -16,16 +15,19 @@ public class OpenDocumentAction implements Action {
   }
 
   public void execute() {
-    File file = viewer.showFileDialog("Open");
-    if (file == null) {
-      return;
+    boolean flag = viewer.handleExit();
+    if (flag) {
+      File file = viewer.showFileDialog("Open");
+      if (file == null) {
+        return;
+      }
+      Document dataFromFile = openDocumentModel.openFile(file);
+      if (dataFromFile == null) {
+        return;
+      }
+      viewer.update(dataFromFile);
+      viewer.setCurrentFile(file);
+      viewer.markSaved();
     }
-    Document dataFromFile = openDocumentModel.openFile(file);
-    if (dataFromFile == null) {
-      return;
-    }
-    viewer.update(dataFromFile);
-    viewer.setCurrentFile(file);
-    viewer.markSaved();
   }
 }

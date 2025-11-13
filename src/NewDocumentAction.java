@@ -1,13 +1,8 @@
-import java.io.File;
-import javax.swing.text.Document;
-
 public class NewDocumentAction implements Action {
   private Viewer viewer;
-  private SaveDocumentModel saveDocumentModel;
 
   public NewDocumentAction(Viewer viewer, SaveDocumentModel saveDocumentModel) {
     this.viewer = viewer;
-    this.saveDocumentModel = saveDocumentModel;
   }
 
   public ActionCommand getActionCommand() {
@@ -15,25 +10,11 @@ public class NewDocumentAction implements Action {
   }
 
   public void execute() {
-    boolean newDocumentConfirmed = viewer.showNewDocumentDialog();
-    if (!newDocumentConfirmed) {
+    boolean flag = viewer.handleExit();
+    if (flag) {
       viewer.clearDocument();
-      return;
+      viewer.setCurrentFile(null);
+      viewer.markSaved();
     }
-    File file = viewer.showFileDialog("Save");
-    if (file == null) {
-      return;
-    }
-    Document contentDocument = viewer.contentTextPane();
-    if (contentDocument == null) {
-      return;
-    }
-    boolean isSaved = saveDocumentModel.saveToFile(file, contentDocument);
-    viewer.showResultSaveDocumentIntoModel(isSaved);
-    if (!isSaved) {
-      return;
-    }
-    viewer.setCurrentFile(file);
-    viewer.markSaved();
   }
 }
