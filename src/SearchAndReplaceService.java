@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
@@ -7,9 +8,10 @@ import javax.swing.JCheckBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.JTextComponent;
 
@@ -21,10 +23,14 @@ public class SearchAndReplaceService {
   private JDialog findDialog;
   private JDialog replaceDialog;
 
+  private JLabel replaceMessageLabel;
+
   private String lastQuery = "";
   private boolean caseSensitive = false;
   private boolean wholeWords = false;
   private int lastPosition = 0;
+
+  private Timer messageTimer;
 
   public SearchAndReplaceService(JFrame parentFrame, JTextComponent textComponent) {
     this.parentFrame = parentFrame;
@@ -211,7 +217,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(findField, caseBox, wholeBox);
       if (!findFirst()) {
-        showNotFound(dialog);
+        showNotFound();
       }
     });
 
@@ -219,12 +225,14 @@ public class SearchAndReplaceService {
       if (textComponent.getSelectedText() == null) {
         updateOptions(findField, caseBox, wholeBox);
         if (!findFirst()) {
-          showNotFound(dialog);
+          showNotFound();
           return;
         }
       }
       replaceSelection(replaceField.getText());
-      findNext();
+      showMessageInDialog("Replaced");
+      if (!findNext()) {
+      }
     });
 
     replaceAll.addActionListener(e -> {
@@ -233,7 +241,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(findField, caseBox, wholeBox);
       int count = replaceAll(replaceField.getText());
-      JOptionPane.showMessageDialog(dialog, "Replaced " + count + " occurrence(s)");
+      showMessageInDialog("Replaced " + count + " occurrence(s)");
       findField.setText("");
       replaceField.setText("");
     });
@@ -246,6 +254,10 @@ public class SearchAndReplaceService {
     fields.add(new JLabel("Replace with:"));
     fields.add(replaceField);
 
+    replaceMessageLabel = new JLabel(" ");
+    replaceMessageLabel.setForeground(Color.RED);
+    replaceMessageLabel.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
+
     JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
     options.add(caseBox);
     options.add(wholeBox);
@@ -256,8 +268,12 @@ public class SearchAndReplaceService {
     buttons.add(replaceAll);
     buttons.add(close);
 
+    JPanel centerPanel = new JPanel(new BorderLayout(0, 5));
+    centerPanel.add(replaceMessageLabel, BorderLayout.NORTH);
+    centerPanel.add(options, BorderLayout.CENTER);
+
     content.add(fields, BorderLayout.NORTH);
-    content.add(options, BorderLayout.CENTER);
+    content.add(centerPanel, BorderLayout.CENTER);
     content.add(buttons, BorderLayout.SOUTH);
 
     dialog.add(content);
@@ -357,11 +373,33 @@ public class SearchAndReplaceService {
   private String getProcessedQuery() {
     return caseSensitive ? lastQuery : lastQuery.toLowerCase();
   }
+  private void showNotFound() {
+    showMessageInDialog("Text not found");
+  }
+
   private void showNotFound(JDialog dialog) {
-    JOptionPane.showMessageDialog(dialog, "Text not found");
+    javax.swing.JOptionPane.showMessageDialog(dialog, "Text not found");
   }
 
   private void showError(String message) {
-    JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.ERROR_MESSAGE);
+    showMessageInDialog("Error: " + message);
+  }
+
+  private void showMessageInDialog(String message) {
+    if (replaceMessageLabel == null) {
+      return;
+    }
+
+    SwingUtilities.invokeLater(() -> {
+      replaceMessageLabel.setForeground(Color.RED);
+      replaceMessageLabel.setText(message);
+
+      messageTimer = new Timer(3000, e -> {
+        replaceMessageLabel.setText(" ");
+        messageTimer.stop();
+      });
+      messageTimer.setRepeats(false);
+      messageTimer.start();
+    });
   }
 }
