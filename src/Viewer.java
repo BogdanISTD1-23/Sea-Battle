@@ -498,7 +498,7 @@ public class Viewer {
     return toolBar;
   }
 
-  public JScrollPane createEditorArea(Controller controller) {
+  private JScrollPane createEditorArea(Controller controller) {
     String text = "Create your document here...";
     Font fontTextArea = new Font("Arial", Font.PLAIN, 22);
     Color colorTextArea = Color.BLACK;
@@ -529,28 +529,19 @@ public class Viewer {
     return scrollPane;
   }
 
-  public boolean canUndo() {
-    return undoManager.canUndo();
-  }
-
   public void undo() {
-    if (canUndo()) {
+    if (undoManager.canUndo()) {
       undoManager.undo();
     }
   }
 
-  public boolean canRedo() {
-    return undoManager.canRedo();
-  }
-
   public void redo() {
-    if (canRedo()) {
+    if (undoManager.canRedo()) {
       undoManager.redo();
     }
   }
 
   public File showFileDialog(String status) {
-
     if (fileChooser == null) {
       fileChooser = new JFileChooser();
     }
@@ -628,10 +619,6 @@ public class Viewer {
     return modified;
   }
 
-  public String getInMemoryBuffer() {
-    return tempFileBufferModel.getBufferContent();
-  }
-
   public TempFileBufferModel getTempFileBufferModel() {
     return tempFileBufferModel;
   }
@@ -681,12 +668,6 @@ public class Viewer {
   public void showReplaceDialog() {
     if (searchService != null) {
       searchService.showReplaceDialog();
-    }
-  }
-
-  public void updateTextColor(Color color) {
-    if (color != null) {
-      textPane.setForeground(color);
     }
   }
 
