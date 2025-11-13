@@ -412,13 +412,25 @@ public class SearchAndReplaceService {
       return 0;
     }
     String document = textComponent.getText();
-    String processedDoc = caseSensitive ? document : document.toLowerCase();
+    String processedDoc = getProcessedDocument(document);
     String query = getProcessedQuery();
 
     StringBuilder result = new StringBuilder(document);
+    int count = performReplacement(processedDoc, query, result, replacement);
+    if (count > 0) {
+      updateTextComponent(result);
+    }
+    return count;
+  }
+
+  private String getProcessedDocument(String document) {
+    return caseSensitive ? document : document.toLowerCase();
+  }
+
+  private int performReplacement(String processedDoc, String query, StringBuilder result, String replacement) {
     int count = 0;
     int offset = 0;
-    int maxIterations = document.length();
+    int maxIterations = result.length();
     int iterations = 0;
 
     while (iterations < maxIterations) {
@@ -426,17 +438,25 @@ public class SearchAndReplaceService {
       if (index < 0) {
         break;
       }
-      result.replace(index, index + lastQuery.length(), replacement);
-      processedDoc = caseSensitive ? result.toString() : result.toString().toLowerCase();
+      performSingleReplacement(result, index, replacement);
+      processedDoc = updateProcessedDocument(result);
       offset = index + replacement.length();
       count++;
       iterations++;
     }
-
-    if (count > 0) {
-      textComponent.setText(result.toString());
-    }
     return count;
+  }
+
+  private void performSingleReplacement(StringBuilder result, int index, String replacement) {
+    result.replace(index, index + lastQuery.length(), replacement);
+  }
+
+  private String updateProcessedDocument(StringBuilder result) {
+    return caseSensitive ? result.toString() : result.toString().toLowerCase();
+  }
+
+  private void updateTextComponent(StringBuilder result) {
+    textComponent.setText(result.toString());
   }
   private String getDocumentSource() {
     String text = textComponent.getText();
