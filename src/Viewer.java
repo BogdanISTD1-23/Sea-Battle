@@ -79,6 +79,18 @@ public class Viewer {
           exitApp();
         }
       }
+      
+      public void windowDeactivated(WindowEvent e) {
+        if (tempFileBufferModel != null) {
+          tempFileBufferModel.saveOnWindowDeactivated();
+        }
+      }
+      
+      public void windowIconified(WindowEvent e) {
+        if (tempFileBufferModel != null) {
+          tempFileBufferModel.forceSave();
+        }
+      }
     });
   }
 
@@ -301,6 +313,9 @@ public class Viewer {
   }
 
   private void exitApp() {
+    if (tempFileBufferModel != null) {
+      tempFileBufferModel.shutdown();
+    }
     if (frame != null)
       frame.dispose();
     System.exit(0);
