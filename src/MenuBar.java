@@ -1,7 +1,6 @@
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -9,6 +8,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JSeparator;
 import javax.swing.JTextPane;
 import javax.swing.KeyStroke;
+import javax.swing.border.EmptyBorder;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.undo.UndoManager;
@@ -36,6 +36,8 @@ public class MenuBar extends JMenuBar {
     add(formatMenu);
     add(viewMenu);
     add(helpMenu);
+
+    setBorder(new EmptyBorder(0, 6, 0, 6));
   }
 
   public void undo() {
@@ -80,7 +82,7 @@ public class MenuBar extends JMenuBar {
     imageDocument.addActionListener(controller);
     imageDocument.setActionCommand(ActionCommand.OpenImage.name());
 
-    JMenuItem closeProgram = new JMenuItem("Exit");
+    JMenuItem closeProgram = new JMenuItem("Exit", iconsLoader.getImageIconByName("exit.png"));
     closeProgram.addActionListener(controller);
     closeProgram.setActionCommand(ActionCommand.Exit.name());
 
@@ -143,7 +145,7 @@ public class MenuBar extends JMenuBar {
     findJMenuItem.addActionListener(controller);
     findJMenuItem.setActionCommand(ActionCommand.Find.name());
 
-    JMenuItem findMoreJMenuItem = new JMenuItem("Find more...");
+    JMenuItem findMoreJMenuItem = new JMenuItem("Find more...", iconsLoader.getImageIconByName("findeMore.png"));
     findMoreJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F3, 0));
     findMoreJMenuItem.addActionListener(controller);
     findMoreJMenuItem.setActionCommand(ActionCommand.FindMore.name());

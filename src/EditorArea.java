@@ -2,9 +2,11 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import javax.swing.BorderFactory;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
+import javax.swing.border.EmptyBorder;
 import javax.swing.undo.UndoManager;
 
 public class EditorArea extends JScrollPane {
@@ -15,6 +17,9 @@ public class EditorArea extends JScrollPane {
     super();
     textPane = createTextPane(controller, iconsLoader);
     setViewportView(textPane);
+    setBorder(BorderFactory.createCompoundBorder(
+        new EmptyBorder(5, 10, 5, 10),
+        BorderFactory.createLineBorder(Color.BLACK, 2, true)));
   }
 
   public JTextPane getTextPane() {

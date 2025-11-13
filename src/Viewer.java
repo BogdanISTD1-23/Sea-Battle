@@ -1,9 +1,9 @@
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.Image;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import javax.swing.JFileChooser;
@@ -15,8 +15,8 @@ import javax.swing.JScrollPane;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
-import javax.swing.undo.UndoManager;
 import javax.swing.text.Document;
+import javax.swing.undo.UndoManager;
 import javax.swing.JTextPane;
 
 public class Viewer {
@@ -49,6 +49,11 @@ public class Viewer {
 
   private void createGUI(Controller controller) {
     frame = new JFrame("Stylepad MVC Pattern");
+
+    Image logoImage = iconsLoader.getImageByName("logo.png");
+    if (logoImage != null) {
+      frame.setIconImage(logoImage);
+    }
 
     editorArea = new EditorArea(controller, iconsLoader);
     fontDialog = new FontDialog(frame, editorArea.getTextPane());

@@ -63,4 +63,24 @@ public class IconsLoader {
     }
     return icon;
   }
+
+  public Image getImageByName(String iconName) {
+    if (imagesDir == null) {
+      System.err.println("Images directory not found.");
+      return null;
+    }
+    if (iconName == null) {
+      System.err.println("Icon name not provided.");
+      return null;
+    }
+
+    File iconFile = new File(imagesDir, iconName);
+    if (!iconFile.exists()) {
+      System.err.println("Icon " + iconName + " not found.");
+      return null;
+    }
+
+    ImageIcon icon = new ImageIcon(iconFile.getAbsolutePath());
+    return icon.getImage();
+  }
 }
