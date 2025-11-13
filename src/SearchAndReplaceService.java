@@ -158,10 +158,14 @@ public class SearchAndReplaceService {
     }
     if (index >= 0) {
       select(index, lastQuery.length());
-      lastPosition = index + lastQuery.length();
+      updateLastPosition(index);
       return true;
     }
     return false;
+  }
+
+  private void updateLastPosition(int index) {
+    lastPosition = index + lastQuery.length();
   }
 
   private boolean findPrevious() {
@@ -193,7 +197,7 @@ public class SearchAndReplaceService {
 
     if (found >= 0) {
       select(found, lastQuery.length());
-      lastPosition = found;
+      updateLastPosition(found);
       return true;
     }
 
@@ -210,7 +214,7 @@ public class SearchAndReplaceService {
     }
     if (found >= 0) {
       select(found, lastQuery.length());
-      lastPosition = found;
+      updateLastPosition(found);
       return true;
     }
     return false;
