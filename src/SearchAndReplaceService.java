@@ -23,12 +23,13 @@ public class SearchAndReplaceService {
   private JDialog findDialog;
   private JDialog replaceDialog;
 
+  private JLabel findMessageLabel;
   private JLabel replaceMessageLabel;
 
-  private String lastQuery = "";
-  private boolean caseSensitive = false;
-  private boolean wholeWords = false;
-  private int lastPosition = 0;
+  private String lastQuery;
+  private boolean caseSensitive;
+  private boolean wholeWords;
+  private int lastPosition;
 
   private Timer messageTimer;
 
@@ -73,7 +74,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(queryField, caseBox, wholeBox);
       if (!findNext()) {
-        showNotFound(dialog);
+        showNotFoundInFind();
       }
     });
 
@@ -83,7 +84,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(queryField, caseBox, wholeBox);
       if (!findPrevious()) {
-        showNotFound(dialog);
+        showNotFoundInFind();
       }
     });
 
@@ -93,7 +94,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(queryField, caseBox, wholeBox);
       if (!findFirst()) {
-        showNotFound(dialog);
+        showNotFoundInFind();
       }
     });
 
@@ -103,17 +104,19 @@ public class SearchAndReplaceService {
     north.add(new JLabel("Find:"), BorderLayout.WEST);
     north.add(queryField, BorderLayout.CENTER);
 
-    JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-    options.add(caseBox);
-    options.add(wholeBox);
+    findMessageLabel = createMessageLabel();
+
+    JPanel options = createOptionsPanel(caseBox, wholeBox);
 
     JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
     buttons.add(findNext);
     buttons.add(findPrev);
     buttons.add(close);
 
+    JPanel centerPanel = createCenterPanel(findMessageLabel, options);
+
     content.add(north, BorderLayout.NORTH);
-    content.add(options, BorderLayout.CENTER);
+    content.add(centerPanel, BorderLayout.CENTER);
     content.add(buttons, BorderLayout.SOUTH);
 
     dialog.add(content);
@@ -132,11 +135,17 @@ public class SearchAndReplaceService {
   }
 
   private boolean findFirst() {
+    if (lastQuery == null) {
+      return false;
+    }
     lastPosition = 0;
     return findNext();
   }
 
   private boolean findNext() {
+    if (lastQuery == null) {
+      return false;
+    }
     int start = Math.max(lastPosition, 0);
     int index = findFrom(start);
     if (index < 0 && start > 0) {
@@ -151,6 +160,9 @@ public class SearchAndReplaceService {
   }
 
   private boolean findPrevious() {
+    if (lastQuery == null) {
+      return false;
+    }
     int caret = textComponent.getSelectionStart();
     if (caret < 0) {
       caret = textComponent.getCaretPosition();
@@ -230,9 +242,8 @@ public class SearchAndReplaceService {
         }
       }
       replaceSelection(replaceField.getText());
-      showMessageInDialog("Replaced");
-      if (!findNext()) {
-      }
+      showMessage(replaceMessageLabel, "Replaced");
+      findNext();
     });
 
     replaceAll.addActionListener(e -> {
@@ -241,7 +252,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(findField, caseBox, wholeBox);
       int count = replaceAll(replaceField.getText());
-      showMessageInDialog("Replaced " + count + " occurrence(s)");
+      showMessage(replaceMessageLabel, "Replaced " + count + " occurrence(s)");
       findField.setText("");
       replaceField.setText("");
     });
@@ -254,13 +265,9 @@ public class SearchAndReplaceService {
     fields.add(new JLabel("Replace with:"));
     fields.add(replaceField);
 
-    replaceMessageLabel = new JLabel(" ");
-    replaceMessageLabel.setForeground(Color.RED);
-    replaceMessageLabel.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
+    replaceMessageLabel = createMessageLabel();
 
-    JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-    options.add(caseBox);
-    options.add(wholeBox);
+    JPanel options = createOptionsPanel(caseBox, wholeBox);
 
     JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
     buttons.add(findNext);
@@ -268,9 +275,7 @@ public class SearchAndReplaceService {
     buttons.add(replaceAll);
     buttons.add(close);
 
-    JPanel centerPanel = new JPanel(new BorderLayout(0, 5));
-    centerPanel.add(replaceMessageLabel, BorderLayout.NORTH);
-    centerPanel.add(options, BorderLayout.CENTER);
+    JPanel centerPanel = createCenterPanel(replaceMessageLabel, options);
 
     content.add(fields, BorderLayout.NORTH);
     content.add(centerPanel, BorderLayout.CENTER);
@@ -371,31 +376,59 @@ public class SearchAndReplaceService {
   }
 
   private String getProcessedQuery() {
+    if (lastQuery == null) {
+      return "";
+    }
     return caseSensitive ? lastQuery : lastQuery.toLowerCase();
   }
   private void showNotFound() {
-    showMessageInDialog("Text not found");
+    showMessage(replaceMessageLabel, "Text not found");
   }
 
-  private void showNotFound(JDialog dialog) {
-    javax.swing.JOptionPane.showMessageDialog(dialog, "Text not found");
+  private void showNotFoundInFind() {
+    showMessage(findMessageLabel, "Text not found");
   }
 
   private void showError(String message) {
-    showMessageInDialog("Error: " + message);
+    showMessage(replaceMessageLabel, "Error: " + message);
   }
 
-  private void showMessageInDialog(String message) {
-    if (replaceMessageLabel == null) {
+  private JLabel createMessageLabel() {
+    JLabel label = new JLabel(" ");
+    label.setForeground(Color.RED);
+    label.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
+    return label;
+  }
+
+  private JPanel createOptionsPanel(JCheckBox caseBox, JCheckBox wholeBox) {
+    JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+    options.add(caseBox);
+    options.add(wholeBox);
+    return options;
+  }
+
+  private JPanel createCenterPanel(JLabel messageLabel, JPanel options) {
+    JPanel centerPanel = new JPanel(new BorderLayout(0, 5));
+    centerPanel.add(messageLabel, BorderLayout.NORTH);
+    centerPanel.add(options, BorderLayout.CENTER);
+    return centerPanel;
+  }
+
+  private void showMessage(JLabel messageLabel, String message) {
+    if (messageLabel == null) {
       return;
     }
 
     SwingUtilities.invokeLater(() -> {
-      replaceMessageLabel.setForeground(Color.RED);
-      replaceMessageLabel.setText(message);
+      messageLabel.setForeground(Color.RED);
+      messageLabel.setText(message);
+
+      if (messageTimer != null && messageTimer.isRunning()) {
+        messageTimer.stop();
+      }
 
       messageTimer = new Timer(3000, e -> {
-        replaceMessageLabel.setText(" ");
+        messageLabel.setText(" ");
         messageTimer.stop();
       });
       messageTimer.setRepeats(false);
