@@ -177,20 +177,7 @@ public class SearchAndReplaceService {
     String document = getDocumentSource();
     String query = getProcessedQuery();
 
-    int found = -1;
-    int pos = 0;
-    int maxIterations = document.length();
-    int iterations = 0;
-
-    while (iterations < maxIterations) {
-      pos = indexOf(document, query, pos);
-      if (pos == -1 || pos >= caret) {
-        break;
-      }
-      found = pos;
-      pos++;
-      iterations++;
-    }
+    int found = findAllBeforeCaret(document, query, caret);
 
     if (found >= 0) {
       select(found, lastQuery.length());
@@ -198,17 +185,7 @@ public class SearchAndReplaceService {
       return true;
     }
 
-    pos = 0;
-    iterations = 0;
-    while (iterations < maxIterations) {
-      pos = indexOf(document, query, pos);
-      if (pos == -1) {
-        break;
-      }
-      found = pos;
-      pos++;
-      iterations++;
-    }
+    found = findLastInDocument(document, query);
     if (found >= 0) {
       select(found, lastQuery.length());
       updateLastPosition(found);
@@ -223,6 +200,42 @@ public class SearchAndReplaceService {
       caret = textComponent.getCaretPosition();
     }
     return caret;
+  }
+
+  private int findAllBeforeCaret(String document, String query, int caret) {
+    int found = -1;
+    int pos = 0;
+    int maxIterations = document.length();
+    int iterations = 0;
+
+    while (iterations < maxIterations) {
+      pos = indexOf(document, query, pos);
+      if (pos == -1 || pos >= caret) {
+        break;
+      }
+      found = pos;
+      pos++;
+      iterations++;
+    }
+    return found;
+  }
+
+  private int findLastInDocument(String document, String query) {
+    int found = -1;
+    int pos = 0;
+    int maxIterations = document.length();
+    int iterations = 0;
+
+    while (iterations < maxIterations) {
+      pos = indexOf(document, query, pos);
+      if (pos == -1) {
+        break;
+      }
+      found = pos;
+      pos++;
+      iterations++;
+    }
+    return found;
   }
 
   private JDialog buildReplaceDialog() {
