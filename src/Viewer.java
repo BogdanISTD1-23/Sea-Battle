@@ -5,25 +5,17 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.Dimension;
 import java.io.File;
-import javax.swing.BorderFactory;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenuBar;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
-import javax.swing.JToolBar;
-import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.undo.UndoManager;
-import javax.swing.JComboBox;
-import java.awt.FlowLayout;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import javax.swing.text.Document;
@@ -150,17 +142,18 @@ public class Viewer {
   }
 
   public void update(Document document) {
-    if (document != null) {
-      try {
-        int length = document.getLength();
-        String text = document.getText(0, length);
-        textPane.setText(text);
-        tempFileBufferModel.initializeFromFile(text);
-        modified = false;
-        markSaved();
-      } catch (javax.swing.text.BadLocationException e) {
-        System.out.println("Error updating document: " + e);
-      }
+    if (document == null) {
+      return;
+    }
+    try {
+      int length = document.getLength();
+      String text = document.getText(0, length);
+      textPane.setText(text);
+      tempFileBufferModel.initializeFromFile(text);
+      modified = false;
+      markSaved();
+    } catch (BadLocationException e) {
+      System.out.println("Error updating document: " + e);
     }
   }
 
@@ -188,10 +181,11 @@ public class Viewer {
       setStatus("Saved successfully");
     } else {
       setStatus("Save failed");
-      javax.swing.JOptionPane.showMessageDialog(frame,
+      JOptionPane.showMessageDialog(
+          frame,
           "Failed to save document",
           "Save Error",
-          javax.swing.JOptionPane.ERROR_MESSAGE);
+          JOptionPane.ERROR_MESSAGE);
     }
   }
 
@@ -201,11 +195,8 @@ public class Viewer {
 
   public void setCurrentFile(File file) {
     this.currentFile = file;
-    if (file != null) {
-      footer.setFileNameLabel(file.getName());
-    } else {
-      footer.setFileNameLabel("New Document");
-    }
+    String fileName = file != null ? file.getName() : "New Document";
+    footer.setFileNameLabel(fileName);
   }
 
   public boolean hasUnsavedChanges() {
@@ -342,12 +333,12 @@ public class Viewer {
     }
     return true;
   }
+
   private void exitApp() {
     if (frame != null)
       frame.dispose();
     System.exit(0);
   }
-
 
   public void requestExit() {
     handleExit();
