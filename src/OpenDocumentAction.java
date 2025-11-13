@@ -19,7 +19,7 @@ public class OpenDocumentAction implements Action {
     if (flag) {
       File file = viewer.showFileDialog("Open");
       if (file == null) {
-      return;
+        return;
       }
       Document dataFromFile = openDocumentModel.openFile(file);
       if (dataFromFile == null) {
