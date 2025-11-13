@@ -55,6 +55,7 @@ public class SearchAndReplaceService {
   private JDialog buildFindDialog() {
     JDialog dialog = new JDialog(parentFrame, "Find", false);
     dialog.setSize(380, 160);
+    dialog.setResizable(false);
     dialog.setLocationRelativeTo(parentFrame);
 
     JPanel content = new JPanel(new BorderLayout(8, 8));
@@ -208,6 +209,7 @@ public class SearchAndReplaceService {
   private JDialog buildReplaceDialog() {
     JDialog dialog = new JDialog(parentFrame, "Replace", false);
     dialog.setSize(420, 210);
+    dialog.setResizable(false);
     dialog.setLocationRelativeTo(parentFrame);
 
     JPanel content = new JPanel(new BorderLayout(8, 8));
