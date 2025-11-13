@@ -172,10 +172,7 @@ public class SearchAndReplaceService {
     if (lastQuery == null) {
       return false;
     }
-    int caret = textComponent.getSelectionStart();
-    if (caret < 0) {
-      caret = textComponent.getCaretPosition();
-    }
+    int caret = getCaretPosition();
 
     String document = getDocumentSource();
     String query = getProcessedQuery();
@@ -218,6 +215,14 @@ public class SearchAndReplaceService {
       return true;
     }
     return false;
+  }
+
+  private int getCaretPosition() {
+    int caret = textComponent.getSelectionStart();
+    if (caret < 0) {
+      caret = textComponent.getCaretPosition();
+    }
+    return caret;
   }
 
   private JDialog buildReplaceDialog() {
