@@ -53,13 +53,8 @@ public class SearchAndReplaceService {
   }
 
   private JDialog buildFindDialog() {
-    JDialog dialog = new JDialog(parentFrame, "Find", false);
-    dialog.setSize(420, 210);
-    dialog.setResizable(false);
-    dialog.setLocationRelativeTo(parentFrame);
-
-    JPanel content = new JPanel(new BorderLayout(8, 8));
-    content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    JDialog dialog = createBaseDialog("Find", 420, 210);
+    JPanel content = createContentPanel();
 
     JTextField queryField = new JTextField(20);
     JCheckBox caseBox = new JCheckBox("Match case");
@@ -239,13 +234,8 @@ public class SearchAndReplaceService {
   }
 
   private JDialog buildReplaceDialog() {
-    JDialog dialog = new JDialog(parentFrame, "Replace", false);
-    dialog.setSize(420, 210);
-    dialog.setResizable(false);
-    dialog.setLocationRelativeTo(parentFrame);
-
-    JPanel content = new JPanel(new BorderLayout(8, 8));
-    content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    JDialog dialog = createBaseDialog("Replace", 420, 210);
+    JPanel content = createContentPanel();
 
     JTextField findField = new JTextField(20);
     JTextField replaceField = new JTextField(20);
@@ -537,5 +527,19 @@ public class SearchAndReplaceService {
 
   private void clearMessageLabel(JLabel messageLabel) {
     messageLabel.setText(" ");
+  }
+
+  private JDialog createBaseDialog(String title, int width, int height) {
+    JDialog dialog = new JDialog(parentFrame, title, false);
+    dialog.setSize(width, height);
+    dialog.setResizable(false);
+    dialog.setLocationRelativeTo(parentFrame);
+    return dialog;
+  }
+
+  private JPanel createContentPanel() {
+    JPanel content = new JPanel(new BorderLayout(8, 8));
+    content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    return content;
   }
 }
