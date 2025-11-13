@@ -73,7 +73,6 @@ public class Viewer {
 
   private void createGUI(Controller controller) {
     JScrollPane editorArea = createEditorArea(controller);
-    JToolBar toolBar = createToolBar(controller);
 
     frame = new JFrame("Stylepad MVC Pattern");
 
@@ -82,6 +81,7 @@ public class Viewer {
     viewHelpDialog = new ViewHelpDialog(frame);
     searchService = new SearchAndReplaceService(frame, textPane);
 
+    JToolBar toolBar = new ToolBar(controller, iconsLoader);
     JMenuBar menuBar = new MenuBar(controller, iconsLoader, undoManager, textPane, fontDialog);
 
     frame.setSize(800, 800);
@@ -159,56 +159,6 @@ public class Viewer {
     label.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
     label.setFont(font);
     return label;
-  }
-
-  private JToolBar createToolBar(Controller controller) {
-    JToolBar toolBar = new JToolBar();
-
-    JButton newButton = new JButton(iconsLoader.getImageIconByName("new.png"));
-    newButton.setToolTipText("New Document");
-    newButton.setActionCommand(ActionCommand.NewDocument.name());
-    newButton.addActionListener(controller);
-    toolBar.add(newButton);
-
-    JButton openButton = new JButton(iconsLoader.getImageIconByName("open.png"));
-    openButton.setToolTipText("Open File");
-    openButton.setActionCommand(ActionCommand.OpenDocument.name());
-    openButton.addActionListener(controller);
-    toolBar.add(openButton);
-
-    JButton saveButton = new JButton(iconsLoader.getImageIconByName("save.png"));
-    saveButton.setToolTipText("Save File");
-    saveButton.setActionCommand(ActionCommand.SaveDocument.name());
-    saveButton.addActionListener(controller);
-    toolBar.add(saveButton);
-
-    JButton printButton = new JButton(iconsLoader.getImageIconByName("print.png"));
-    printButton.setToolTipText("Print Document");
-    printButton.setActionCommand(ActionCommand.PrintDocument.name());
-    printButton.addActionListener(controller);
-    toolBar.add(printButton);
-
-    toolBar.addSeparator();
-
-    JButton cutButton = new JButton(iconsLoader.getImageIconByName("cut.png"));
-    cutButton.setToolTipText("Cut");
-    cutButton.setActionCommand(ActionCommand.Cut.name());
-    cutButton.addActionListener(controller);
-    toolBar.add(cutButton);
-
-    JButton copyButton = new JButton(iconsLoader.getImageIconByName("copy.png"));
-    copyButton.setToolTipText("Copy");
-    copyButton.setActionCommand(ActionCommand.Copy.name());
-    copyButton.addActionListener(controller);
-    toolBar.add(copyButton);
-
-    JButton pasteButton = new JButton(iconsLoader.getImageIconByName("past.png"));
-    pasteButton.setToolTipText("Paste");
-    pasteButton.setActionCommand(ActionCommand.Paste.name());
-    pasteButton.addActionListener(controller);
-    toolBar.add(pasteButton);
-
-    return toolBar;
   }
 
   private JScrollPane createEditorArea(Controller controller) {
