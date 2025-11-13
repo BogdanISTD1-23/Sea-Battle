@@ -1,14 +1,19 @@
-import java.io.PrintWriter;
-import java.io.File;
-import java.io.FileReader;
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import javax.swing.Timer;
 import javax.swing.text.Document;
 
 public class TempFileBufferModel {
+  private static final String DEFAULT_BASENAME = "stylepad_autosave";
+
+  private File storageDirectory;
   private File hiddenTempFile;
   private String currentContent;
   private Timer autoSaveTimer;
@@ -17,27 +22,61 @@ public class TempFileBufferModel {
   public TempFileBufferModel() {
     currentContent = "";
     isDirty = false;
-    initializeHiddenFile();
+    updateStorageLocation(null, "untitled");
     startAutoSaveTimer();
   }
 
-  private void initializeHiddenFile() {
+  private void updateStorageLocation(File preferredDirectory, String documentName) {
+    File targetDirectory = determineWritableDirectory(preferredDirectory);
+    if (targetDirectory == null) {
+      System.err.println("No writable directory available for autosave buffer.");
+      hiddenTempFile = null;
+      return;
+    }
+
+    if (!targetDirectory.equals(storageDirectory)) {
+      storageDirectory = targetDirectory;
+    }
+
+    String safeName = sanitizeName(documentName);
+    String fileName = "." + DEFAULT_BASENAME + "_" + safeName + ".tmp";
+    hiddenTempFile = new File(storageDirectory, fileName);
+
     try {
-      String tempDir = System.getProperty("java.io.tmpdir");
-      String fileName = ".stylepad_autosave_" + System.getProperty("user.name") + ".tmp";
-      hiddenTempFile = new File(tempDir, fileName);
-      
       if (!hiddenTempFile.exists()) {
         hiddenTempFile.createNewFile();
       }
-      
       makeFileHidden(hiddenTempFile);
-      
       loadFromHiddenFile();
     } catch (IOException e) {
-      System.err.println("Error initializing hidden temp file: " + e.getMessage());
+      System.err.println("Error initializing hidden buffer file: " + e.getMessage());
       hiddenTempFile = null;
     }
+  }
+
+  private File determineWritableDirectory(File preferredDirectory) {
+    if (preferredDirectory != null && preferredDirectory.canWrite()) {
+      return preferredDirectory;
+    }
+
+    File userHome = new File(System.getProperty("user.home"));
+    if (userHome.exists() && userHome.canWrite()) {
+      return userHome;
+    }
+
+    File tempDir = new File(System.getProperty("java.io.tmpdir"));
+    if (tempDir.exists() && tempDir.canWrite()) {
+      return tempDir;
+    }
+
+    return null;
+  }
+
+  private String sanitizeName(String name) {
+    if (name == null || name.isBlank()) {
+      return "document";
+    }
+    return name.replaceAll("[^a-zA-Z0-9._-]", "_");
   }
 
   private void makeFileHidden(File file) {
@@ -45,12 +84,6 @@ public class TempFileBufferModel {
       String os = System.getProperty("os.name").toLowerCase();
       if (os.contains("win")) {
         Files.setAttribute(file.toPath(), "dos:hidden", true);
-      } else {
-        File hiddenFile = new File(file.getParent(), "." + file.getName());
-        if (!hiddenFile.exists() && file.exists()) {
-          file.renameTo(hiddenFile);
-          hiddenTempFile = hiddenFile;
-        }
       }
     } catch (Exception e) {
       System.err.println("Could not make file hidden: " + e.getMessage());
@@ -62,7 +95,7 @@ public class TempFileBufferModel {
       currentContent = "";
       return;
     }
-    
+
     try (BufferedReader reader = new BufferedReader(
         new FileReader(hiddenTempFile, StandardCharsets.UTF_8))) {
       StringBuilder content = new StringBuilder();
@@ -86,8 +119,8 @@ public class TempFileBufferModel {
       return;
     }
     
-    try (java.io.FileOutputStream fos = new java.io.FileOutputStream(hiddenTempFile, false);
-         java.io.OutputStreamWriter writer = new java.io.OutputStreamWriter(fos, StandardCharsets.UTF_8);
+    try (FileOutputStream fos = new FileOutputStream(hiddenTempFile, false);
+         OutputStreamWriter writer = new OutputStreamWriter(fos, StandardCharsets.UTF_8);
          PrintWriter printWriter = new PrintWriter(writer)) {
       printWriter.print(currentContent);
       printWriter.flush();
@@ -153,6 +186,14 @@ public class TempFileBufferModel {
   public void initializeFromFile(String fileContent) {
     updateBuffer(fileContent);
     syncBuffer();
+  }
+
+  public void useDirectoryForDocument(File documentFile) {
+    if (documentFile != null) {
+      updateStorageLocation(documentFile.getParentFile(), documentFile.getName());
+    } else {
+      updateStorageLocation(null, "untitled");
+    }
   }
 
   public File getHiddenTempFile() {

@@ -173,6 +173,11 @@ public class Viewer {
 
   public void setCurrentFile(File file) {
     this.currentFile = file;
+    if (tempFileBufferModel != null) {
+      tempFileBufferModel.useDirectoryForDocument(file);
+      tempFileBufferModel.updateBuffer(contentTextArea());
+      tempFileBufferModel.forceSave();
+    }
     String fileName = file != null ? file.getName() : "New Document";
     footer.setFileNameLabel(fileName);
   }
