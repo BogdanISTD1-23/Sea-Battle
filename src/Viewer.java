@@ -49,7 +49,7 @@ public class Viewer {
 
   private void createGUI(Controller controller) {
     frame = new JFrame("Stylepad MVC Pattern");
-    
+
     editorArea = new EditorArea(controller, iconsLoader);
     fontDialog = new FontDialog(frame, editorArea.getTextPane());
     textColorDialog = new TextColorDialog(frame, editorArea.getTextPane());
@@ -138,15 +138,15 @@ public class Viewer {
     setCurrentFile(null);
   }
 
-  public void setStatus(String status) {
+  public void setStatus(FooterStatus status) {
     footer.setStatus(status);
   }
 
   public void showResultSaveDocumentIntoModel(boolean result) {
     if (result) {
-      setStatus("Saved successfully");
+      setStatus(FooterStatus.Saved);
     } else {
-      setStatus("Save failed");
+      setStatus(FooterStatus.SaveFailed);
       JOptionPane.showMessageDialog(
           frame,
           "Failed to save document",
@@ -235,7 +235,7 @@ public class Viewer {
         String currentText = editorArea.getTextPane().getText();
         tempFileBufferModel.updateBuffer(currentText);
         modified = true;
-        setStatus("Modified");
+        setStatus(FooterStatus.Modified);
       }
     });
 
@@ -254,7 +254,7 @@ public class Viewer {
   }
 
   public void markSaved() {
-    setStatus("Saved");
+    setStatus(FooterStatus.Saved);
     modified = false;
   }
 

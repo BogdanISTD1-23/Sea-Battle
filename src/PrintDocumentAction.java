@@ -28,24 +28,24 @@ public class PrintDocumentAction implements Action {
       job.setPrintable(printDoc);
       boolean doPrint = job.printDialog();
       if (doPrint) {
-        viewer.setStatus("Printing...");
+        viewer.setStatus(FooterStatus.PrintStarted);
         try {
           job.print();
           // Show success notification with Duke icon in EDT
           javax.swing.SwingUtilities.invokeLater(() -> {
             showPrintSuccessNotification();
-            viewer.setStatus("Print completed successfully");
+            viewer.setStatus(FooterStatus.Printed);
           });
         } catch (PrinterException printEx) {
           javax.swing.SwingUtilities.invokeLater(() -> {
             viewer.showPrintError(printEx.getMessage());
-            viewer.setStatus("Print Error");
+            viewer.setStatus(FooterStatus.PrintFailed);
           });
         }
       }
     } catch (Exception ex) {
       viewer.showPrintError(ex.getMessage());
-      viewer.setStatus("Print Error");
+      viewer.setStatus(FooterStatus.PrintFailed);
     }
   }
 

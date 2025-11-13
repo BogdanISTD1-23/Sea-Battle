@@ -120,9 +120,9 @@ public class Footer extends JPanel {
     });
   }
 
-  public void setStatus(String text) {
+  public void setStatus(FooterStatus status) {
     SwingUtilities.invokeLater(() -> {
-      statusLabel.setText("Status: " + text);
+      statusLabel.setText("Status: " + status.getText());
     });
   }
 
