@@ -344,11 +344,8 @@ public class Viewer {
     handleExit();
   }
 
-  public void appendTimestamp() {
-    String text = textPane.getText();
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    String timestamp = LocalDateTime.now().format(formatter);
-    textPane.setText(text + timestamp);
+  public void appendText(String text) {
+    textPane.setText(textPane.getText() + text);
   }
 
   public void showPrintError(String message) {
