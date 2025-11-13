@@ -20,9 +20,9 @@ import javax.swing.text.Document;
 import javax.swing.JTextPane;
 
 public class Viewer {
-  private JTextPane textPane;
   private JFileChooser fileChooser;
 
+  private EditorArea editorArea;
   private JFrame frame;
   private File currentFile;
   private TempFileBufferModel tempFileBufferModel;
@@ -48,18 +48,17 @@ public class Viewer {
   }
 
   private void createGUI(Controller controller) {
-    JScrollPane editorArea = createEditorArea(controller);
-
     frame = new JFrame("Stylepad MVC Pattern");
-
-    fontDialog = new FontDialog(frame, textPane);
-    textColorDialog = new TextColorDialog(frame, textPane);
+    
+    editorArea = new EditorArea(controller, iconsLoader);
+    fontDialog = new FontDialog(frame, editorArea.getTextPane());
+    textColorDialog = new TextColorDialog(frame, editorArea.getTextPane());
     viewHelpDialog = new ViewHelpDialog(frame);
-    searchService = new SearchAndReplaceService(frame, textPane);
+    searchService = new SearchAndReplaceService(frame, editorArea.getTextPane());
 
     ToolBar toolBar = new ToolBar(controller, iconsLoader);
-    MenuBar menuBar = new MenuBar(controller, iconsLoader, undoManager, textPane, fontDialog);
-    footer = new Footer(textPane);
+    MenuBar menuBar = new MenuBar(controller, iconsLoader, undoManager, editorArea.getTextPane(), fontDialog);
+    footer = new Footer(editorArea.getTextPane());
 
     frame.setSize(800, 800);
     frame.setLocation(500, 150);
@@ -89,37 +88,6 @@ public class Viewer {
     }
   }
 
-  private JScrollPane createEditorArea(Controller controller) {
-    String text = "Create your document here...";
-    Font fontTextArea = new Font("Arial", Font.PLAIN, 22);
-    Color colorTextArea = Color.BLACK;
-    textPane = new JTextPane();
-    textPane.setText(text);
-    textPane.setFont(fontTextArea);
-    textPane.setForeground(colorTextArea);
-
-    undoManager = new UndoManager();
-    textPane.getDocument().addUndoableEditListener(undoManager);
-
-    JPopupMenu popupMenu = new ContextMenu(controller, iconsLoader);
-    textPane.setComponentPopupMenu(popupMenu);
-    textPane.addMouseListener(new MouseAdapter() {
-      public void mousePressed(MouseEvent e) {
-        if (e.isPopupTrigger()) {
-          popupMenu.show(e.getComponent(), e.getX(), e.getY());
-        }
-      }
-
-      public void mouseReleased(MouseEvent e) {
-        if (e.isPopupTrigger()) {
-          popupMenu.show(e.getComponent(), e.getX(), e.getY());
-        }
-      }
-    });
-    JScrollPane scrollPane = new JScrollPane(textPane);
-    return scrollPane;
-  }
-
   public File showFileDialog(String status) {
     if (fileChooser == null) {
       fileChooser = new JFileChooser();
@@ -146,7 +114,7 @@ public class Viewer {
     try {
       int length = document.getLength();
       String text = document.getText(0, length);
-      textPane.setText(text);
+      editorArea.getTextPane().setText(text);
       tempFileBufferModel.initializeFromFile(text);
       modified = false;
       markSaved();
@@ -156,15 +124,15 @@ public class Viewer {
   }
 
   public String contentTextArea() {
-    return textPane.getText();
+    return editorArea.getTextPane().getText();
   }
 
   public Document contentTextPane() {
-    return textPane.getDocument();
+    return editorArea.getTextPane().getDocument();
   }
 
   public void clearDocument() {
-    textPane.setText("");
+    editorArea.getTextPane().setText("");
     tempFileBufferModel.resetBuffer();
     modified = false;
     setCurrentFile(null);
@@ -206,19 +174,19 @@ public class Viewer {
   }
 
   public void cut() {
-    textPane.cut();
+    editorArea.getTextPane().cut();
   }
 
   public void copy() {
-    textPane.copy();
+    editorArea.getTextPane().copy();
   }
 
   public void paste() {
-    textPane.paste();
+    editorArea.getTextPane().paste();
   }
 
   public void selectAll() {
-    textPane.selectAll();
+    editorArea.getTextPane().selectAll();
   }
 
   public void showTextColorDialog() {
@@ -244,12 +212,12 @@ public class Viewer {
   }
 
   public Color getCurrentTextColor() {
-    return textPane.getForeground();
+    return editorArea.getTextPane().getForeground();
   }
 
   private void addListeners() {
 
-    textPane.getDocument().addDocumentListener(new DocumentListener() {
+    editorArea.getTextPane().getDocument().addDocumentListener(new DocumentListener() {
       public void insertUpdate(DocumentEvent e) {
         onDocumentChanged();
       }
@@ -264,17 +232,17 @@ public class Viewer {
 
       private void onDocumentChanged() {
         footer.updateLength();
-        String currentText = textPane.getText();
+        String currentText = editorArea.getTextPane().getText();
         tempFileBufferModel.updateBuffer(currentText);
         modified = true;
         setStatus("Modified");
       }
     });
 
-    textPane.addCaretListener(event -> {
+    editorArea.getTextPane().addCaretListener(event -> {
       int caretPos = event.getDot();
       try {
-        String text = textPane.getDocument().getText(0, caretPos);
+        String text = editorArea.getTextPane().getDocument().getText(0, caretPos);
         int line = text.split("\n", -1).length;
         int lastNewline = text.lastIndexOf('\n');
         int column = caretPos - lastNewline;
@@ -343,7 +311,7 @@ public class Viewer {
   }
 
   public void appendText(String text) {
-    textPane.setText(textPane.getText() + text);
+    editorArea.getTextPane().setText(editorArea.getTextPane().getText() + text);
   }
 
   public void showPrintError(String message) {
@@ -354,7 +322,7 @@ public class Viewer {
   }
 
   public Font getCurrentFont() {
-    return textPane.getFont();
+    return editorArea.getTextPane().getFont();
   }
 
   public void showUnsupportedOperationPopup() {
