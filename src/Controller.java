@@ -9,7 +9,6 @@ public class Controller implements ActionListener {
   private OpenDocumentModel openDocumentModel;
   private TempFileBufferModel tempFileBufferModel;
   private EnumMap<ActionCommand, Action> actionsRegistry;
-  private Action defaultAction;
 
   public Controller(Viewer viewer) {
     this.viewer = viewer;
@@ -39,8 +38,7 @@ public class Controller implements ActionListener {
     registerAction(new ShowTextColorDialogAction(viewer));
     registerAction(new ShowViewHelpDialogAction(viewer));
     registerAction(new ToggleStatusBarAction(viewer));
-
-    defaultAction = new ShowUnsupportedOperationPopupAction(viewer);
+    registerAction(new ShowUnsupportedOperationPopupAction(viewer));
   }
 
   private void registerAction(Action action) {
@@ -48,7 +46,11 @@ public class Controller implements ActionListener {
   }
 
   private Action getActionByCommand(ActionCommand command) {
-    return actionsRegistry.getOrDefault(command, defaultAction);
+    Action action = actionsRegistry.get(command);
+    if (action == null) {
+      return actionsRegistry.get(ActionCommand.Unsupported);
+    }
+    return action;
   }
 
   public void actionPerformed(ActionEvent event) {
