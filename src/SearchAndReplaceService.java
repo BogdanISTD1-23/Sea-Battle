@@ -341,17 +341,21 @@ public class SearchAndReplaceService {
   private boolean isWholeWord(String document, int index, int length) {
     if (index > 0) {
       char before = document.charAt(index - 1);
-      if (Character.isLetterOrDigit(before) || before == '_') {
+      if (isWordCharacter(before)) {
         return false;
       }
     }
     if (index + length < document.length()) {
       char after = document.charAt(index + length);
-      if (Character.isLetterOrDigit(after) || after == '_') {
+      if (isWordCharacter(after)) {
         return false;
       }
     }
     return true;
+  }
+
+  private boolean isWordCharacter(char ch) {
+    return Character.isLetterOrDigit(ch) || ch == '_';
   }
   private void select(int start, int length) {
     textComponent.requestFocus();
