@@ -33,17 +33,12 @@ public class Viewer {
   private JTextPane textPane;
   private JFileChooser fileChooser;
 
-  private JLabel statusLabel;
-  private JLabel fileNameLabel;
-  private JLabel cursorLabel;
-  private JLabel lengthLabel;
-  private JComboBox<String> zoomCombo;
-
   private JFrame frame;
   private File currentFile;
   private TempFileBufferModel tempFileBufferModel;
   private boolean modified;
   private SearchAndReplaceService searchService;
+  private Footer footer;
 
   private UndoManager undoManager;
 
@@ -72,15 +67,16 @@ public class Viewer {
     viewHelpDialog = new ViewHelpDialog(frame);
     searchService = new SearchAndReplaceService(frame, textPane);
 
-    JToolBar toolBar = new ToolBar(controller, iconsLoader);
-    JMenuBar menuBar = new MenuBar(controller, iconsLoader, undoManager, textPane, fontDialog);
+    ToolBar toolBar = new ToolBar(controller, iconsLoader);
+    MenuBar menuBar = new MenuBar(controller, iconsLoader, undoManager, textPane, fontDialog);
+    footer = new Footer(textPane);
 
     frame.setSize(800, 800);
     frame.setLocation(500, 150);
     frame.setJMenuBar(menuBar);
     frame.add(toolBar, BorderLayout.NORTH);
     frame.add(editorArea, BorderLayout.CENTER);
-    frame.add(createFooter(), BorderLayout.SOUTH);
+    frame.add(footer, BorderLayout.SOUTH);
     addListeners();
     setupOnCloseOperation();
     frame.setVisible(true);
@@ -97,59 +93,10 @@ public class Viewer {
     });
   }
 
-  private JPanel createFooter() {
-    footerPanel = new JPanel(new BorderLayout());
-    footerPanel.setBackground(Color.LIGHT_GRAY);
-    footerPanel.setBorder(BorderFactory.createEtchedBorder());
-
-    Font footerFont = new Font("Arial", Font.PLAIN, 12);
-
-    statusLabel = createLabel("Status: Ready", footerFont);
-    fileNameLabel = createLabel("File: New Document", footerFont);
-    cursorLabel = createLabel("Line: 1, Column: 1", footerFont);
-    lengthLabel = createLabel("Length: 0 chars", footerFont);
-
-    JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 2));
-    leftPanel.setBackground(Color.LIGHT_GRAY);
-    leftPanel.add(statusLabel);
-    leftPanel.add(fileNameLabel);
-    leftPanel.add(cursorLabel);
-    leftPanel.add(lengthLabel);
-
-    JLabel zoomLabel = new JLabel("Zoom:");
-    zoomLabel.setFont(footerFont);
-
-    String[] zoomOptions = { "25%", "50%", "75%", "100%", "125%", "150%", "200%" };
-    zoomCombo = new JComboBox<>(zoomOptions);
-    zoomCombo.setEditable(true);
-    zoomCombo.setSelectedItem("100%");
-    zoomCombo.setFont(footerFont);
-    zoomCombo.setPreferredSize(new Dimension(60, 22));
-    zoomCombo.setMaximumSize(new Dimension(60, 22));
-    zoomCombo.setMinimumSize(new Dimension(60, 22));
-
-    JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
-    rightPanel.setBackground(Color.LIGHT_GRAY);
-    rightPanel.add(zoomLabel);
-    rightPanel.add(zoomCombo);
-
-    footerPanel.add(leftPanel, BorderLayout.WEST);
-    footerPanel.add(rightPanel, BorderLayout.EAST);
-
-    return footerPanel;
-  }
-
   public void toggleStatusBar() {
     if (footerPanel != null) {
       footerPanel.setVisible(!footerPanel.isVisible());
     }
-  }
-
-  private JLabel createLabel(String text, Font font) {
-    JLabel label = new JLabel(text);
-    label.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-    label.setFont(font);
-    return label;
   }
 
   private JScrollPane createEditorArea(Controller controller) {
@@ -182,7 +129,6 @@ public class Viewer {
     JScrollPane scrollPane = new JScrollPane(textPane);
     return scrollPane;
   }
-
 
   public File showFileDialog(String status) {
     if (fileChooser == null) {
@@ -233,6 +179,10 @@ public class Viewer {
     setCurrentFile(null);
   }
 
+  public void setStatus(String status) {
+    footer.setStatus(status);
+  }
+
   public void showResultSaveDocumentIntoModel(boolean result) {
     if (result) {
       setStatus("Saved successfully");
@@ -252,9 +202,9 @@ public class Viewer {
   public void setCurrentFile(File file) {
     this.currentFile = file;
     if (file != null) {
-      setFileNameLabel(file.getName());
+      footer.setFileNameLabel(file.getName());
     } else {
-      setFileNameLabel("New Document");
+      footer.setFileNameLabel("New Document");
     }
   }
 
@@ -324,7 +274,7 @@ public class Viewer {
       }
 
       private void onDocumentChanged() {
-        updateLength();
+        footer.updateLength();
         String currentText = textPane.getText();
         tempFileBufferModel.updateBuffer(currentText);
         modified = true;
@@ -339,83 +289,16 @@ public class Viewer {
         int line = text.split("\n", -1).length;
         int lastNewline = text.lastIndexOf('\n');
         int column = caretPos - lastNewline;
-        setCursorPosition(line, column);
+        footer.setCursorPosition(line, column);
       } catch (BadLocationException ex) {
-        setCursorPosition(1, 1);
+        footer.setCursorPosition(1, 1);
       }
-    });
-
-    zoomCombo.addActionListener(evt -> {
-      Object sel = zoomCombo.getSelectedItem();
-      if (sel != null) {
-        String s = sel.toString().trim();
-        s = s.replace("%", "");
-        try {
-          int percent = Integer.parseInt(s);
-          if (percent > 0 && percent <= 200) {
-            float newSize = 35 * percent / 100f;
-            applyZoom(newSize);
-          }
-        } catch (NumberFormatException ignored) {
-        }
-      }
-    });
-
-    textPane.addMouseWheelListener(e -> {
-      if (e.isControlDown()) {
-        int notches = e.getWheelRotation();
-        float currentSize = textPane.getFont().getSize2D();
-        float newSize = currentSize - notches * 2;
-        applyZoom(newSize);
-      }
-    });
-
-  }
-
-  private void applyZoom(float newSize) {
-    if (newSize < 8)
-      newSize = 8;
-    if (newSize > 200)
-      newSize = 200;
-
-    Font newFont = textPane.getFont().deriveFont(newSize);
-    SwingUtilities.invokeLater(() -> textPane.setFont(newFont));
-
-    // baseFontSize = newSize;
-    updateZoomComboExact(newSize);
-  }
-
-  private void updateZoomComboExact(float newSize) {
-    int percent = Math.round(newSize / 35f * 100);
-    zoomCombo.setSelectedItem(percent + "%");
-  }
-
-  private void updateLength() {
-    int length = textPane.getText().length();
-    SwingUtilities.invokeLater(() -> {
-      lengthLabel.setText("Length: " + length + " chars");
-    });
-  }
-
-  public void setStatus(String text) {
-    SwingUtilities.invokeLater(() -> {
-      statusLabel.setText("Status: " + text);
-    });
-  }
-
-  private void setCursorPosition(int line, int column) {
-    SwingUtilities.invokeLater(() -> {
-      cursorLabel.setText("Line: " + line + ", Column: " + column);
     });
   }
 
   public void markSaved() {
     setStatus("Saved");
     modified = false;
-  }
-
-  private void setFileNameLabel(String name) {
-    SwingUtilities.invokeLater(() -> fileNameLabel.setText("File: " + name));
   }
 
   public boolean handleExit() {
