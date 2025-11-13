@@ -569,14 +569,6 @@ public class Viewer {
     return null;
   }
 
-  //Текущий момент метод не используется, если надо то удалите
-  // public void update(String text) {
-  //   textPane.setText(text);
-  //   tempFileBufferModel.updateBuffer(text);
-  //   modified = false;
-  //   markSaved();
-  // }
-
   public void update(Document document) {
     if (document != null) {
       try {
