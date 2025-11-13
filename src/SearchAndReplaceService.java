@@ -508,19 +508,34 @@ public class SearchAndReplaceService {
     }
 
     SwingUtilities.invokeLater(() -> {
-      messageLabel.setForeground(Color.RED);
-      messageLabel.setText(message);
-
-      if (messageTimer != null && messageTimer.isRunning()) {
-        messageTimer.stop();
-      }
-
-      messageTimer = new Timer(3000, e -> {
-        messageLabel.setText(" ");
-        messageTimer.stop();
-      });
-      messageTimer.setRepeats(false);
+      updateMessageLabel(messageLabel, message);
+      stopExistingTimer();
+      messageTimer = createMessageTimer(messageLabel);
       messageTimer.start();
     });
+  }
+
+  private void updateMessageLabel(JLabel messageLabel, String message) {
+    messageLabel.setForeground(Color.RED);
+    messageLabel.setText(message);
+  }
+
+  private void stopExistingTimer() {
+    if (messageTimer != null && messageTimer.isRunning()) {
+      messageTimer.stop();
+    }
+  }
+
+  private Timer createMessageTimer(JLabel messageLabel) {
+    Timer timer = new Timer(3000, e -> {
+      clearMessageLabel(messageLabel);
+      messageTimer.stop();
+    });
+    timer.setRepeats(false);
+    return timer;
+  }
+
+  private void clearMessageLabel(JLabel messageLabel) {
+    messageLabel.setText(" ");
   }
 }
