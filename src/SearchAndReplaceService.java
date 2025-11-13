@@ -54,7 +54,7 @@ public class SearchAndReplaceService {
 
   private JDialog buildFindDialog() {
     JDialog dialog = new JDialog(parentFrame, "Find", false);
-    dialog.setSize(380, 160);
+    dialog.setSize(420, 210);
     dialog.setResizable(false);
     dialog.setLocationRelativeTo(parentFrame);
 
