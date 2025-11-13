@@ -128,10 +128,14 @@ public class SearchAndReplaceService {
     lastQuery = queryField.getText();
     caseSensitive = caseBox.isSelected();
     wholeWords = wholeBox.isSelected();
+    lastPosition = getStartPosition();
+  }
+
+  private int getStartPosition() {
     if (textComponent.getSelectedText() != null) {
-      lastPosition = textComponent.getSelectionEnd();
+      return textComponent.getSelectionEnd();
     } else {
-      lastPosition = textComponent.getCaretPosition();
+      return textComponent.getCaretPosition();
     }
   }
 
