@@ -106,34 +106,6 @@ public class Viewer {
     });
   }
 
-  private JPopupMenu createContextMenu(Controller controller) {
-    JPopupMenu popup = new JPopupMenu();
-
-    JMenuItem cut = new JMenuItem("Cut", iconsLoader.getImageIconByName("cut.png"));
-    cut.addActionListener(controller);
-    cut.setActionCommand(ActionCommand.Cut.name());
-    popup.add(cut);
-
-    JMenuItem copy = new JMenuItem("Copy", iconsLoader.getImageIconByName("copy.png"));
-    copy.addActionListener(controller);
-    copy.setActionCommand(ActionCommand.Copy.name());
-    popup.add(copy);
-
-    JMenuItem paste = new JMenuItem("Paste", iconsLoader.getImageIconByName("past.png"));
-    paste.addActionListener(controller);
-    paste.setActionCommand(ActionCommand.Paste.name());
-    popup.add(paste);
-
-    popup.add(new JSeparator());
-
-    JMenuItem selectAll = new JMenuItem("Select all", iconsLoader.getImageIconByName("marker.png"));
-    selectAll.addActionListener(controller);
-    selectAll.setActionCommand(ActionCommand.SelectAll.name());
-    popup.add(selectAll);
-
-    return popup;
-  }
-
   private JPanel createFooter() {
     footerPanel = new JPanel(new BorderLayout());
     footerPanel.setBackground(Color.LIGHT_GRAY);
@@ -251,7 +223,7 @@ public class Viewer {
     undoManager = new UndoManager();
     textPane.getDocument().addUndoableEditListener(undoManager);
 
-    JPopupMenu popupMenu = createContextMenu(controller);
+    JPopupMenu popupMenu = new ContextMenu(controller, iconsLoader);
     textPane.setComponentPopupMenu(popupMenu);
     textPane.addMouseListener(new MouseAdapter() {
       public void mousePressed(MouseEvent e) {
