@@ -3,7 +3,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -130,6 +129,10 @@ public class Footer extends JPanel {
     SwingUtilities.invokeLater(() -> {
       cursorLabel.setText("Line: " + line + ", Column: " + column);
     });
+  }
+
+  public void toggleVisibility() {
+    setVisible(!isVisible());
   }
 
   private JLabel createLabel(String text, Font font) {

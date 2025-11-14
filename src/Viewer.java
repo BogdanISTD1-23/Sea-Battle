@@ -8,7 +8,6 @@ import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
@@ -30,7 +29,6 @@ public class Viewer {
   private TextColorDialog textColorDialog;
   private ViewHelpDialog viewHelpDialog;
   private SaveDocumentModel saveDocumentModel;
-  private JPanel footerPanel;
   private IconsLoader iconsLoader;
 
   public Viewer() {
@@ -96,8 +94,8 @@ public class Viewer {
   }
 
   public void toggleStatusBar() {
-    if (footerPanel != null) {
-      footerPanel.setVisible(!footerPanel.isVisible());
+    if (footer != null) {
+      footer.toggleVisibility();
     }
   }
 
@@ -329,9 +327,9 @@ public class Viewer {
 
   public void requestExit() {
     if (handleExit()) {
-        exitApp();
+      exitApp();
     }
-}
+  }
 
   public void appendText(String text) {
     editorArea.getTextPane().setText(editorArea.getTextPane().getText() + text);
