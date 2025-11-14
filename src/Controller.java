@@ -33,6 +33,7 @@ public class Controller implements ActionListener {
     registerAction(new SelectAllAction(viewer));
     registerAction(new ShowFindDialogAction(viewer));
     registerAction(new ShowReplaceDialogAction(viewer));
+    registerAction(new FindNextAction(viewer));
     registerAction(new RequestExitAction(viewer));
     registerAction(new AppendTimestampAction(viewer));
     registerAction(new PrintDocumentAction(viewer));
