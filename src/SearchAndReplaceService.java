@@ -52,6 +52,13 @@ public class SearchAndReplaceService {
     replaceDialog.setVisible(true);
   }
 
+  public boolean findNext() {
+    if (lastQuery == null || lastQuery.isEmpty()) {
+      return false;
+    }
+    return findNextInternal();
+  }
+
   private JDialog buildFindDialog() {
     JDialog dialog = createBaseDialog("Find", 420, 210);
     JPanel content = createContentPanel();
@@ -69,7 +76,7 @@ public class SearchAndReplaceService {
         return;
       }
       updateOptions(queryField, caseBox, wholeBox);
-      if (!findNext()) {
+      if (!findNextInternal()) {
         showNotFoundInFind();
       }
     });
@@ -139,10 +146,10 @@ public class SearchAndReplaceService {
       return false;
     }
     lastPosition = 0;
-    return findNext();
+    return findNextInternal();
   }
 
-  private boolean findNext() {
+  private boolean findNextInternal() {
     if (lastQuery == null) {
       return false;
     }
@@ -267,7 +274,7 @@ public class SearchAndReplaceService {
       }
       replaceSelection(replaceField.getText());
       showMessage(replaceMessageLabel, "Replaced");
-      findNext();
+      findNextInternal();
     });
 
     replaceAll.addActionListener(e -> {
