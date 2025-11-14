@@ -22,7 +22,10 @@ public class TempFileBufferModel {
   public TempFileBufferModel() {
     currentContent = "";
     isDirty = false;
-    updateStorageLocation(null, "untitled");
+
+    File safeTempDir = new File(System.getProperty("java.io.tmpdir"));
+    updateStorageLocation(safeTempDir, "untitled");
+
     startAutoSaveTimer();
   }
 
@@ -46,7 +49,7 @@ public class TempFileBufferModel {
       if (!hiddenTempFile.exists()) {
         hiddenTempFile.createNewFile();
       }
-      makeFileHidden(hiddenTempFile);
+      // makeFileHidden(hiddenTempFile);
       loadFromHiddenFile();
     } catch (IOException e) {
       System.err.println("Error initializing hidden buffer file: " + e.getMessage());
@@ -79,16 +82,16 @@ public class TempFileBufferModel {
     return name.replaceAll("[^a-zA-Z0-9._-]", "_");
   }
 
-  private void makeFileHidden(File file) {
-    try {
-      String os = System.getProperty("os.name").toLowerCase();
-      if (os.contains("win")) {
-        Files.setAttribute(file.toPath(), "dos:hidden", true);
-      }
-    } catch (Exception e) {
-      System.err.println("Could not make file hidden: " + e.getMessage());
-    }
-  }
+  // private void makeFileHidden(File file) {
+  //   try {
+  //     String os = System.getProperty("os.name").toLowerCase();
+  //     if (os.contains("win")) {
+  //       Files.setAttribute(file.toPath(), "dos:hidden", true);
+  //     }
+  //   } catch (Exception e) {
+  //     System.err.println("Could not make file hidden: " + e.getMessage());
+  //   }
+  // }
 
   private void loadFromHiddenFile() {
     if (hiddenTempFile == null || !hiddenTempFile.exists()) {
@@ -118,21 +121,20 @@ public class TempFileBufferModel {
     if (hiddenTempFile == null || !isDirty) {
       return;
     }
-    
+
     try (FileOutputStream fos = new FileOutputStream(hiddenTempFile, false);
          OutputStreamWriter writer = new OutputStreamWriter(fos, StandardCharsets.UTF_8);
          PrintWriter printWriter = new PrintWriter(writer)) {
       printWriter.print(currentContent);
       printWriter.flush();
       writer.flush();
-      fos.getFD().sync();
-      
+
       isDirty = false;
     } catch (IOException e) {
       System.err.println("Error saving to hidden file: " + e.getMessage());
     }
   }
-  
+
   public void forceSave() {
     if (isDirty) {
       saveToHiddenFile();
@@ -148,7 +150,7 @@ public class TempFileBufferModel {
     autoSaveTimer.setRepeats(true);
     autoSaveTimer.start();
   }
-  
+
   public void saveOnWindowDeactivated() {
     forceSave();
   }
@@ -229,4 +231,3 @@ public class TempFileBufferModel {
     }
   }
 }
-
