@@ -230,6 +230,13 @@ public class Viewer {
     }
   }
 
+  public boolean findNext() {
+  if (searchService != null) {
+    return searchService.findNext();
+  }
+  return false;
+}
+
   public Color getCurrentTextColor() {
     return editorArea.getTextPane().getForeground();
   }
