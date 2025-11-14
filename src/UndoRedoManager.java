@@ -1,7 +1,7 @@
 import javax.swing.Timer;
 import javax.swing.undo.CompoundEdit;
 import javax.swing.undo.UndoManager;
-// import javax.swing.event.UndoableEditEvent;
+import javax.swing.event.UndoableEditEvent;
 
 public class UndoRedoManager extends UndoManager {
   private Timer groupTimer;
@@ -22,14 +22,14 @@ public class UndoRedoManager extends UndoManager {
     groupTimer.setRepeats(false);
   }
 
-  // public synchronized void undoableEditHappened(UndoableEditEvent e) {
-  //   if (compoundEdit == null) {
-  //     compoundEdit = new CompoundEdit();
-  //   }
+  public synchronized void undoableEditHappened(UndoableEditEvent e) {
+    if (compoundEdit == null) {
+      compoundEdit = new CompoundEdit();
+    }
 
-  //   compoundEdit.addEdit(e.getEdit());
-  //   groupTimer.restart();
-  // }
+    compoundEdit.addEdit(e.getEdit());
+    groupTimer.restart();
+  }
 
   private void finishGroup() {
     if (compoundEdit != null) {
@@ -60,11 +60,11 @@ public class UndoRedoManager extends UndoManager {
     }
   }
 
-  // public synchronized void discardAllEdits() {
-  //   if (groupTimer != null) {
-  //     groupTimer.stop();
-  //   }
-  //   compoundEdit = null;
-  //   super.discardAllEdits();
-  // }
+  public synchronized void discardAllEdits() {
+    if (groupTimer != null) {
+      groupTimer.stop();
+    }
+    compoundEdit = null;
+    super.discardAllEdits();
+  }
 }

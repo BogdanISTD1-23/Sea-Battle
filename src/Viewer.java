@@ -52,16 +52,16 @@ public class Viewer {
       frame.setIconImage(logoImage);
     }
 
-    UndoRedoManager undoManager = new UndoRedoManager();
+    undoRedoManager = new UndoRedoManager();
 
-    editorArea = new EditorArea(controller, iconsLoader, undoManager);
+    editorArea = new EditorArea(controller, iconsLoader, undoRedoManager);
     fontDialog = new FontDialog(frame, editorArea.getTextPane());
     textColorDialog = new TextColorDialog(frame, editorArea.getTextPane());
     viewHelpDialog = new ViewHelpDialog(frame);
     searchService = new SearchAndReplaceService(frame, editorArea.getTextPane());
 
     ToolBar toolBar = new ToolBar(controller, iconsLoader);
-    MenuBar menuBar = new MenuBar(controller, iconsLoader, undoManager, editorArea.getTextPane(), fontDialog);
+    MenuBar menuBar = new MenuBar(controller, iconsLoader, undoRedoManager, editorArea.getTextPane(), fontDialog);
     footer = new Footer(editorArea.getTextPane());
 
     frame.setSize(800, 800);
