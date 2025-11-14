@@ -36,8 +36,6 @@ public class EditorArea extends JScrollPane {
     textPane.setFont(fontTextArea);
     textPane.setForeground(colorTextArea);
 
-    textPane.getDocument().addUndoableEditListener(undoManager);
-
     JPopupMenu popupMenu = new ContextMenu(controller, iconsLoader);
     textPane.setComponentPopupMenu(popupMenu);
     textPane.addMouseListener(new MouseAdapter() {
