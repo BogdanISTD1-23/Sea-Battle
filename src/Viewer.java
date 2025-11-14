@@ -13,6 +13,9 @@ import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import javax.swing.undo.UndoManager;
+import javax.swing.JLabel;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
 
 public class Viewer {
   private JFileChooser fileChooser;
@@ -159,10 +162,10 @@ public class Viewer {
     } else {
       setStatus(FooterStatus.SaveFailed);
       JOptionPane.showMessageDialog(
-          frame,
-          "Failed to save document",
-          "Save Error",
-          JOptionPane.ERROR_MESSAGE);
+        frame,
+        "Failed to save document",
+        "Save Error",
+        JOptionPane.ERROR_MESSAGE);
     }
   }
 
@@ -280,10 +283,10 @@ public class Viewer {
     }
 
     int option = JOptionPane.showConfirmDialog(frame,
-        "You have unsaved changes. Do you want to save before exiting?",
-        "Unsaved Changes",
-        JOptionPane.YES_NO_CANCEL_OPTION,
-        JOptionPane.WARNING_MESSAGE);
+                 "You have unsaved changes. Do you want to save before exiting?",
+                 "Unsaved Changes",
+                 JOptionPane.YES_NO_CANCEL_OPTION,
+                 JOptionPane.WARNING_MESSAGE);
 
     if (option == JOptionPane.CANCEL_OPTION) {
       return false;
@@ -309,9 +312,9 @@ public class Viewer {
       return true;
     } else {
       JOptionPane.showMessageDialog(frame,
-          "Failed to save document. Exit cancelled.",
-          "Save Error",
-          JOptionPane.ERROR_MESSAGE);
+                                    "Failed to save document. Exit cancelled.",
+                                    "Save Error",
+                                    JOptionPane.ERROR_MESSAGE);
       return false;
     }
   }
@@ -337,9 +340,9 @@ public class Viewer {
 
   public void showPrintError(String message) {
     JOptionPane.showMessageDialog(frame,
-        "Error printing document: " + message,
-        "Print Error",
-        JOptionPane.ERROR_MESSAGE);
+                                  "Error printing document: " + message,
+                                  "Print Error",
+                                  JOptionPane.ERROR_MESSAGE);
   }
 
   public Font getCurrentFont() {
@@ -349,4 +352,35 @@ public class Viewer {
   public void showUnsupportedOperationPopup() {
     JOptionPane.showMessageDialog(frame, "Unsupported operation", "Warning", JOptionPane.WARNING_MESSAGE);
   }
+
+
+  public File selectImageFile() {
+    JFileChooser fileChooser = getFileChooser();
+    int result = fileChooser.showOpenDialog(frame);
+    if (result == JFileChooser.APPROVE_OPTION) {
+      return fileChooser.getSelectedFile();
+    }
+    return null;
+  }
+
+  private JFileChooser getFileChooser() {
+    if (fileChooser == null) {
+      fileChooser = new JFileChooser();
+      FileNameExtensionFilter imageFilter = new FileNameExtensionFilter(
+        "Изображения (JPG, PNG, GIF, BMP)", "jpg", "jpeg", "png", "gif", "bmp");
+      fileChooser.setFileFilter(imageFilter);
+      fileChooser.setDialogTitle("Выберите изображение");
+      fileChooser.setAcceptAllFileFilterUsed(false);
+    }
+    return fileChooser;
+  }
+
+  public void insertImageToEditor(JLabel imageLabel) {
+    if (editorArea != null) {
+      editorArea.insertComponentToTextPane(imageLabel);
+    } else {
+      System.err.println("Editor area is not initialized.");
+    }
+  }
+
 }
