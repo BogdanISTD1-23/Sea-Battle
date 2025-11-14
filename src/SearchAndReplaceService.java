@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
@@ -7,9 +8,10 @@ import javax.swing.JCheckBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.JTextComponent;
 
@@ -21,10 +23,15 @@ public class SearchAndReplaceService {
   private JDialog findDialog;
   private JDialog replaceDialog;
 
-  private String lastQuery = "";
-  private boolean caseSensitive = false;
-  private boolean wholeWords = false;
-  private int lastPosition = 0;
+  private JLabel findMessageLabel;
+  private JLabel replaceMessageLabel;
+
+  private String lastQuery;
+  private boolean caseSensitive;
+  private boolean wholeWords;
+  private int lastPosition;
+
+  private Timer messageTimer;
 
   public SearchAndReplaceService(JFrame parentFrame, JTextComponent textComponent) {
     this.parentFrame = parentFrame;
@@ -46,12 +53,8 @@ public class SearchAndReplaceService {
   }
 
   private JDialog buildFindDialog() {
-    JDialog dialog = new JDialog(parentFrame, "Find", false);
-    dialog.setSize(380, 160);
-    dialog.setLocationRelativeTo(parentFrame);
-
-    JPanel content = new JPanel(new BorderLayout(8, 8));
-    content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    JDialog dialog = createBaseDialog("Find", 420, 210);
+    JPanel content = createContentPanel();
 
     JTextField queryField = new JTextField(20);
     JCheckBox caseBox = new JCheckBox("Match case");
@@ -67,7 +70,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(queryField, caseBox, wholeBox);
       if (!findNext()) {
-        showNotFound(dialog);
+        showNotFoundInFind();
       }
     });
 
@@ -77,7 +80,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(queryField, caseBox, wholeBox);
       if (!findPrevious()) {
-        showNotFound(dialog);
+        showNotFoundInFind();
       }
     });
 
@@ -87,7 +90,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(queryField, caseBox, wholeBox);
       if (!findFirst()) {
-        showNotFound(dialog);
+        showNotFoundInFind();
       }
     });
 
@@ -97,17 +100,19 @@ public class SearchAndReplaceService {
     north.add(new JLabel("Find:"), BorderLayout.WEST);
     north.add(queryField, BorderLayout.CENTER);
 
-    JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-    options.add(caseBox);
-    options.add(wholeBox);
+    findMessageLabel = createMessageLabel();
+
+    JPanel options = createOptionsPanel(caseBox, wholeBox);
 
     JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
     buttons.add(findNext);
     buttons.add(findPrev);
     buttons.add(close);
 
+    JPanel centerPanel = createCenterPanel(findMessageLabel, options);
+
     content.add(north, BorderLayout.NORTH);
-    content.add(options, BorderLayout.CENTER);
+    content.add(centerPanel, BorderLayout.CENTER);
     content.add(buttons, BorderLayout.SOUTH);
 
     dialog.add(content);
@@ -118,19 +123,29 @@ public class SearchAndReplaceService {
     lastQuery = queryField.getText();
     caseSensitive = caseBox.isSelected();
     wholeWords = wholeBox.isSelected();
+    lastPosition = getStartPosition();
+  }
+
+  private int getStartPosition() {
     if (textComponent.getSelectedText() != null) {
-      lastPosition = textComponent.getSelectionEnd();
+      return textComponent.getSelectionEnd();
     } else {
-      lastPosition = textComponent.getCaretPosition();
+      return textComponent.getCaretPosition();
     }
   }
 
   private boolean findFirst() {
+    if (lastQuery == null) {
+      return false;
+    }
     lastPosition = 0;
     return findNext();
   }
 
   private boolean findNext() {
+    if (lastQuery == null) {
+      return false;
+    }
     int start = Math.max(lastPosition, 0);
     int index = findFrom(start);
     if (index < 0 && start > 0) {
@@ -138,62 +153,89 @@ public class SearchAndReplaceService {
     }
     if (index >= 0) {
       select(index, lastQuery.length());
-      lastPosition = index + lastQuery.length();
+      updateLastPosition(index);
       return true;
     }
     return false;
   }
 
+  private void updateLastPosition(int index) {
+    lastPosition = index + lastQuery.length();
+  }
+
   private boolean findPrevious() {
-    int caret = textComponent.getSelectionStart();
-    if (caret < 0) {
-      caret = textComponent.getCaretPosition();
+    if (lastQuery == null) {
+      return false;
     }
+    int caret = getCaretPosition();
 
     String document = getDocumentSource();
     String query = getProcessedQuery();
 
+    int found = findAllBeforeCaret(document, query, caret);
+
+    if (found >= 0) {
+      select(found, lastQuery.length());
+      updateLastPosition(found);
+      return true;
+    }
+
+    found = findLastInDocument(document, query);
+    if (found >= 0) {
+      select(found, lastQuery.length());
+      updateLastPosition(found);
+      return true;
+    }
+    return false;
+  }
+
+  private int getCaretPosition() {
+    int caret = textComponent.getSelectionStart();
+    if (caret < 0) {
+      caret = textComponent.getCaretPosition();
+    }
+    return caret;
+  }
+
+  private int findAllBeforeCaret(String document, String query, int caret) {
     int found = -1;
     int pos = 0;
-    while (true) {
+    int maxIterations = document.length();
+    int iterations = 0;
+
+    while (iterations < maxIterations) {
       pos = indexOf(document, query, pos);
       if (pos == -1 || pos >= caret) {
         break;
       }
       found = pos;
       pos++;
+      iterations++;
     }
+    return found;
+  }
 
-    if (found >= 0) {
-      select(found, lastQuery.length());
-      lastPosition = found;
-      return true;
-    }
+  private int findLastInDocument(String document, String query) {
+    int found = -1;
+    int pos = 0;
+    int maxIterations = document.length();
+    int iterations = 0;
 
-    pos = 0;
-    while (true) {
+    while (iterations < maxIterations) {
       pos = indexOf(document, query, pos);
       if (pos == -1) {
         break;
       }
       found = pos;
       pos++;
+      iterations++;
     }
-    if (found >= 0) {
-      select(found, lastQuery.length());
-      lastPosition = found;
-      return true;
-    }
-    return false;
+    return found;
   }
 
   private JDialog buildReplaceDialog() {
-    JDialog dialog = new JDialog(parentFrame, "Replace", false);
-    dialog.setSize(420, 210);
-    dialog.setLocationRelativeTo(parentFrame);
-
-    JPanel content = new JPanel(new BorderLayout(8, 8));
-    content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    JDialog dialog = createBaseDialog("Replace", 420, 210);
+    JPanel content = createContentPanel();
 
     JTextField findField = new JTextField(20);
     JTextField replaceField = new JTextField(20);
@@ -211,7 +253,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(findField, caseBox, wholeBox);
       if (!findFirst()) {
-        showNotFound(dialog);
+        showNotFound();
       }
     });
 
@@ -219,11 +261,12 @@ public class SearchAndReplaceService {
       if (textComponent.getSelectedText() == null) {
         updateOptions(findField, caseBox, wholeBox);
         if (!findFirst()) {
-          showNotFound(dialog);
+          showNotFound();
           return;
         }
       }
       replaceSelection(replaceField.getText());
+      showMessage(replaceMessageLabel, "Replaced");
       findNext();
     });
 
@@ -233,7 +276,7 @@ public class SearchAndReplaceService {
       }
       updateOptions(findField, caseBox, wholeBox);
       int count = replaceAll(replaceField.getText());
-      JOptionPane.showMessageDialog(dialog, "Replaced " + count + " occurrence(s)");
+      showMessage(replaceMessageLabel, "Replaced " + count + " occurrence(s)");
       findField.setText("");
       replaceField.setText("");
     });
@@ -246,9 +289,9 @@ public class SearchAndReplaceService {
     fields.add(new JLabel("Replace with:"));
     fields.add(replaceField);
 
-    JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-    options.add(caseBox);
-    options.add(wholeBox);
+    replaceMessageLabel = createMessageLabel();
+
+    JPanel options = createOptionsPanel(caseBox, wholeBox);
 
     JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
     buttons.add(findNext);
@@ -256,8 +299,10 @@ public class SearchAndReplaceService {
     buttons.add(replaceAll);
     buttons.add(close);
 
+    JPanel centerPanel = createCenterPanel(replaceMessageLabel, options);
+
     content.add(fields, BorderLayout.NORTH);
-    content.add(options, BorderLayout.CENTER);
+    content.add(centerPanel, BorderLayout.CENTER);
     content.add(buttons, BorderLayout.SOUTH);
 
     dialog.add(content);
@@ -286,20 +331,32 @@ public class SearchAndReplaceService {
   private boolean isWholeWord(String document, int index, int length) {
     if (index > 0) {
       char before = document.charAt(index - 1);
-      if (Character.isLetterOrDigit(before) || before == '_') {
+      if (isWordCharacter(before)) {
         return false;
       }
     }
     if (index + length < document.length()) {
       char after = document.charAt(index + length);
-      if (Character.isLetterOrDigit(after) || after == '_') {
+      if (isWordCharacter(after)) {
         return false;
       }
     }
     return true;
   }
+
+  private boolean isWordCharacter(char ch) {
+    return Character.isLetterOrDigit(ch) || ch == '_';
+  }
   private void select(int start, int length) {
+    focusTextComponent();
+    setSelectionRange(start, length);
+  }
+
+  private void focusTextComponent() {
     textComponent.requestFocus();
+  }
+
+  private void setSelectionRange(int start, int length) {
     textComponent.setCaretPosition(start);
     textComponent.moveCaretPosition(start + length);
   }
@@ -307,18 +364,37 @@ public class SearchAndReplaceService {
     if (replacement == null) {
       replacement = "";
     }
+    if (textComponent.getSelectedText() == null) {
+      return;
+    }
     try {
-      if (textComponent.getSelectedText() == null) {
-        return;
-      }
-      int start = textComponent.getSelectionStart();
-      int end = textComponent.getSelectionEnd();
-      textComponent.getDocument().remove(start, end - start);
-      textComponent.getDocument().insertString(start, replacement, null);
-      textComponent.setCaretPosition(start + replacement.length());
+      int[] bounds = getSelectionBounds();
+      performTextReplacement(bounds[0], bounds[1], replacement);
     } catch (BadLocationException e) {
       showError("Cannot replace text: " + e.getMessage());
     }
+  }
+
+  private int[] getSelectionBounds() {
+    return new int[]{textComponent.getSelectionStart(), textComponent.getSelectionEnd()};
+  }
+
+  private void performTextReplacement(int start, int end, String replacement) throws BadLocationException {
+    removeText(start, end);
+    insertText(start, replacement);
+    setCaretAfterReplacement(start, replacement);
+  }
+
+  private void removeText(int start, int end) throws BadLocationException {
+    textComponent.getDocument().remove(start, end - start);
+  }
+
+  private void insertText(int start, String replacement) throws BadLocationException {
+    textComponent.getDocument().insertString(start, replacement, null);
+  }
+
+  private void setCaretAfterReplacement(int start, String replacement) {
+    textComponent.setCaretPosition(start + replacement.length());
   }
 
   private int replaceAll(String replacement) {
@@ -326,28 +402,51 @@ public class SearchAndReplaceService {
       return 0;
     }
     String document = textComponent.getText();
-    String processedDoc = caseSensitive ? document : document.toLowerCase();
+    String processedDoc = getProcessedDocument(document);
     String query = getProcessedQuery();
 
     StringBuilder result = new StringBuilder(document);
+    int count = performReplacement(processedDoc, query, result, replacement);
+    if (count > 0) {
+      updateTextComponent(result);
+    }
+    return count;
+  }
+
+  private String getProcessedDocument(String document) {
+    return caseSensitive ? document : document.toLowerCase();
+  }
+
+  private int performReplacement(String processedDoc, String query, StringBuilder result, String replacement) {
     int count = 0;
     int offset = 0;
+    int maxIterations = result.length();
+    int iterations = 0;
 
-    while (true) {
+    while (iterations < maxIterations) {
       int index = indexOf(processedDoc, query, offset);
       if (index < 0) {
         break;
       }
-      result.replace(index, index + lastQuery.length(), replacement);
-      processedDoc = caseSensitive ? result.toString() : result.toString().toLowerCase();
+      performSingleReplacement(result, index, replacement);
+      processedDoc = updateProcessedDocument(result);
       offset = index + replacement.length();
       count++;
-    }
-
-    if (count > 0) {
-      textComponent.setText(result.toString());
+      iterations++;
     }
     return count;
+  }
+
+  private void performSingleReplacement(StringBuilder result, int index, String replacement) {
+    result.replace(index, index + lastQuery.length(), replacement);
+  }
+
+  private String updateProcessedDocument(StringBuilder result) {
+    return caseSensitive ? result.toString() : result.toString().toLowerCase();
+  }
+
+  private void updateTextComponent(StringBuilder result) {
+    textComponent.setText(result.toString());
   }
   private String getDocumentSource() {
     String text = textComponent.getText();
@@ -355,13 +454,92 @@ public class SearchAndReplaceService {
   }
 
   private String getProcessedQuery() {
+    if (lastQuery == null) {
+      return "";
+    }
     return caseSensitive ? lastQuery : lastQuery.toLowerCase();
   }
-  private void showNotFound(JDialog dialog) {
-    JOptionPane.showMessageDialog(dialog, "Text not found");
+  private void showNotFound() {
+    showMessage(replaceMessageLabel, "Text not found");
+  }
+
+  private void showNotFoundInFind() {
+    showMessage(findMessageLabel, "Text not found");
   }
 
   private void showError(String message) {
-    JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.ERROR_MESSAGE);
+    showMessage(replaceMessageLabel, "Error: " + message);
+  }
+
+  private JLabel createMessageLabel() {
+    JLabel label = new JLabel(" ");
+    label.setForeground(Color.RED);
+    label.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
+    return label;
+  }
+
+  private JPanel createOptionsPanel(JCheckBox caseBox, JCheckBox wholeBox) {
+    JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+    options.add(caseBox);
+    options.add(wholeBox);
+    return options;
+  }
+
+  private JPanel createCenterPanel(JLabel messageLabel, JPanel options) {
+    JPanel centerPanel = new JPanel(new BorderLayout(0, 5));
+    centerPanel.add(messageLabel, BorderLayout.NORTH);
+    centerPanel.add(options, BorderLayout.CENTER);
+    return centerPanel;
+  }
+
+  private void showMessage(JLabel messageLabel, String message) {
+    if (messageLabel == null) {
+      return;
+    }
+
+    SwingUtilities.invokeLater(() -> {
+      updateMessageLabel(messageLabel, message);
+      stopExistingTimer();
+      messageTimer = createMessageTimer(messageLabel);
+      messageTimer.start();
+    });
+  }
+
+  private void updateMessageLabel(JLabel messageLabel, String message) {
+    messageLabel.setForeground(Color.RED);
+    messageLabel.setText(message);
+  }
+
+  private void stopExistingTimer() {
+    if (messageTimer != null && messageTimer.isRunning()) {
+      messageTimer.stop();
+    }
+  }
+
+  private Timer createMessageTimer(JLabel messageLabel) {
+    Timer timer = new Timer(3000, e -> {
+      clearMessageLabel(messageLabel);
+      messageTimer.stop();
+    });
+    timer.setRepeats(false);
+    return timer;
+  }
+
+  private void clearMessageLabel(JLabel messageLabel) {
+    messageLabel.setText(" ");
+  }
+
+  private JDialog createBaseDialog(String title, int width, int height) {
+    JDialog dialog = new JDialog(parentFrame, title, false);
+    dialog.setSize(width, height);
+    dialog.setResizable(false);
+    dialog.setLocationRelativeTo(parentFrame);
+    return dialog;
+  }
+
+  private JPanel createContentPanel() {
+    JPanel content = new JPanel(new BorderLayout(8, 8));
+    content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    return content;
   }
 }

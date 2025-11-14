@@ -14,7 +14,6 @@ public class OpenDocumentModel {
     try {
       in = new BufferedReader(new FileReader(file));
       
-      // Read text from file
       StringBuilder text = new StringBuilder();
       String line;
       while ((line = in.readLine()) != null) {
@@ -24,7 +23,6 @@ public class OpenDocumentModel {
         text.append(line);
       }
       
-      // Create new DefaultStyledDocument with text (compatible with JTextPane)
       DefaultStyledDocument document = new DefaultStyledDocument();
       document.insertString(0, text.toString(), null);
       

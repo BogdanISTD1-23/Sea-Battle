@@ -11,10 +11,8 @@ public class SaveDocumentModel {
     PrintWriter out = null;
 
     try {
-      // Extract text from Document
       String text = content.getText(0, content.getLength());
       
-      // Save text to file
       out = new PrintWriter(new FileWriter(file));
       out.print(text);
       out.flush();

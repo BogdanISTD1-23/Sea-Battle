@@ -1,23 +1,19 @@
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.Image;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
-import javax.swing.JScrollPane;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
-import javax.swing.undo.UndoManager;
 import javax.swing.text.Document;
-import javax.swing.JTextPane;
+import javax.swing.undo.UndoManager;
 
 public class Viewer {
   private JFileChooser fileChooser;
@@ -29,8 +25,6 @@ public class Viewer {
   private boolean modified;
   private SearchAndReplaceService searchService;
   private Footer footer;
-
-  private UndoManager undoManager;
 
   private FontDialog fontDialog;
   private TextColorDialog textColorDialog;
@@ -50,7 +44,14 @@ public class Viewer {
   private void createGUI(Controller controller) {
     frame = new JFrame("Stylepad MVC Pattern");
 
-    editorArea = new EditorArea(controller, iconsLoader);
+    Image logoImage = iconsLoader.getImageByName("logo.png");
+    if (logoImage != null) {
+      frame.setIconImage(logoImage);
+    }
+
+    UndoManager undoManager = new UndoManager();
+
+    editorArea = new EditorArea(controller, iconsLoader, undoManager);
     fontDialog = new FontDialog(frame, editorArea.getTextPane());
     textColorDialog = new TextColorDialog(frame, editorArea.getTextPane());
     viewHelpDialog = new ViewHelpDialog(frame);
@@ -77,6 +78,18 @@ public class Viewer {
       public void windowClosing(WindowEvent e) {
         if (handleExit()) {
           exitApp();
+        }
+      }
+
+      public void windowDeactivated(WindowEvent e) {
+        if (tempFileBufferModel != null) {
+          tempFileBufferModel.saveOnWindowDeactivated();
+        }
+      }
+
+      public void windowIconified(WindowEvent e) {
+        if (tempFileBufferModel != null) {
+          tempFileBufferModel.forceSave();
         }
       }
     });
@@ -161,6 +174,11 @@ public class Viewer {
 
   public void setCurrentFile(File file) {
     this.currentFile = file;
+    if (tempFileBufferModel != null) {
+      tempFileBufferModel.useDirectoryForDocument(file);
+      tempFileBufferModel.updateBuffer(contentTextArea());
+      tempFileBufferModel.forceSave();
+    }
     String fileName = file != null ? file.getName() : "New Document";
     footer.setFileNameLabel(fileName);
   }
@@ -301,14 +319,19 @@ public class Viewer {
   }
 
   private void exitApp() {
+    if (tempFileBufferModel != null) {
+      tempFileBufferModel.shutdown();
+    }
     if (frame != null)
       frame.dispose();
     System.exit(0);
   }
 
   public void requestExit() {
-    handleExit();
-  }
+    if (handleExit()) {
+        exitApp();
+    }
+}
 
   public void appendText(String text) {
     editorArea.getTextPane().setText(editorArea.getTextPane().getText() + text);
