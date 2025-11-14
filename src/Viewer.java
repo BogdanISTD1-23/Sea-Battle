@@ -40,8 +40,8 @@ public class Viewer {
     tempFileBufferModel = new TempFileBufferModel();
     Controller controller = new Controller(this);
     saveDocumentModel = new SaveDocumentModel();
-    documentExtractor = new DocumentExtractor(editorArea.getTextPane());
     createGUI(controller);
+    documentExtractor = new DocumentExtractor(editorArea.getTextPane());
   }
 
   private void createGUI(Controller controller) {
