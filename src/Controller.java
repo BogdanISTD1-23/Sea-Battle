@@ -9,13 +9,14 @@ public class Controller implements ActionListener {
   private OpenDocumentModel openDocumentModel;
   private TempFileBufferModel tempFileBufferModel;
   private EnumMap<ActionCommand, Action> actionsRegistry;
+  private EditorImageHandler editorImageHandler;
 
   public Controller(Viewer viewer) {
     this.viewer = viewer;
     saveDocumentModel = new SaveDocumentModel();
     openDocumentModel = new OpenDocumentModel();
     tempFileBufferModel = viewer.getTempFileBufferModel();
-
+    editorImageHandler = new EditorImageHandler(viewer);
     setupActions();
   }
 
@@ -39,6 +40,7 @@ public class Controller implements ActionListener {
     registerAction(new ShowViewHelpDialogAction(viewer));
     registerAction(new ToggleStatusBarAction(viewer));
     registerAction(new ShowUnsupportedOperationPopupAction(viewer));
+    registerAction(new InsertImageAction(viewer, editorImageHandler));
   }
 
   private void registerAction(Action action) {
