@@ -12,7 +12,6 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
-import javax.swing.undo.UndoManager;
 import javax.swing.JLabel;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
@@ -34,6 +33,7 @@ public class Viewer {
   private SaveDocumentModel saveDocumentModel;
   private IconsLoader iconsLoader;
   private DocumentExtractor documentExtractor;
+  private UndoRedoManager undoRedoManager;
 
   public Viewer() {
     iconsLoader = new IconsLoader();
@@ -52,7 +52,7 @@ public class Viewer {
       frame.setIconImage(logoImage);
     }
 
-    UndoManager undoManager = new UndoManager();
+    UndoRedoManager undoManager = new UndoRedoManager();
 
     editorArea = new EditorArea(controller, iconsLoader, undoManager);
     fontDialog = new FontDialog(frame, editorArea.getTextPane());
@@ -244,7 +244,7 @@ public class Viewer {
   }
 
   private void addListeners() {
-
+    editorArea.getTextPane().getDocument().addUndoableEditListener(undoRedoManager);
     editorArea.getTextPane().getDocument().addDocumentListener(new DocumentListener() {
       public void insertUpdate(DocumentEvent e) {
         onDocumentChanged();
@@ -391,7 +391,7 @@ public class Viewer {
       System.err.println("Editor area is not initialized.");
     }
   }
-  
+
   public java.util.List<Image> getAllImagesFromTextPane() {
     if (documentExtractor == null) {
       return new java.util.ArrayList<>();
