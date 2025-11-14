@@ -374,7 +374,7 @@ public class Viewer {
     if (fileChooser == null) {
       fileChooser = new JFileChooser();
       FileNameExtensionFilter imageFilter = new FileNameExtensionFilter(
-        "Изображения (JPG, PNG, GIF, BMP)", "jpg", "jpeg", "png", "gif", "bmp");
+        "Imagines (JPG, PNG, GIF, BMP)", "jpg", "jpeg", "png", "gif", "bmp");
       fileChooser.setFileFilter(imageFilter);
       fileChooser.setDialogTitle("Выберите изображение");
       fileChooser.setAcceptAllFileFilterUsed(false);
