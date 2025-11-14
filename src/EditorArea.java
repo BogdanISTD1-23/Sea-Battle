@@ -8,6 +8,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.border.EmptyBorder;
 import javax.swing.undo.UndoManager;
+import javax.swing.JComponent;
 
 public class EditorArea extends JScrollPane {
   private JTextPane textPane;
@@ -17,8 +18,8 @@ public class EditorArea extends JScrollPane {
     textPane = createTextPane(controller, iconsLoader, undoManager);
     setViewportView(textPane);
     setBorder(BorderFactory.createCompoundBorder(
-        new EmptyBorder(5, 10, 5, 10),
-        BorderFactory.createLineBorder(Color.BLACK, 2, true)));
+                new EmptyBorder(5, 10, 5, 10),
+                BorderFactory.createLineBorder(Color.BLACK, 2, true)));
   }
 
   public JTextPane getTextPane() {
@@ -54,5 +55,12 @@ public class EditorArea extends JScrollPane {
     });
 
     return textPane;
+  }
+
+
+  public void insertComponentToTextPane(JComponent component) {
+    if (component != null) {
+      textPane.insertComponent(component);
+    }
   }
 }
