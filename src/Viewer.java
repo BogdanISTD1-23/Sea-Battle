@@ -1,23 +1,21 @@
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.Image;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
-import javax.swing.JScrollPane;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
-import javax.swing.undo.UndoManager;
 import javax.swing.text.Document;
-import javax.swing.JTextPane;
+import javax.swing.undo.UndoManager;
+import javax.swing.JLabel;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
 
 public class Viewer {
   private JFileChooser fileChooser;
@@ -30,13 +28,10 @@ public class Viewer {
   private SearchAndReplaceService searchService;
   private Footer footer;
 
-  private UndoManager undoManager;
-
   private FontDialog fontDialog;
   private TextColorDialog textColorDialog;
   private ViewHelpDialog viewHelpDialog;
   private SaveDocumentModel saveDocumentModel;
-  private JPanel footerPanel;
   private IconsLoader iconsLoader;
 
   public Viewer() {
@@ -50,7 +45,14 @@ public class Viewer {
   private void createGUI(Controller controller) {
     frame = new JFrame("Stylepad MVC Pattern");
 
-    editorArea = new EditorArea(controller, iconsLoader,undoManager);
+    Image logoImage = iconsLoader.getImageByName("logo.png");
+    if (logoImage != null) {
+      frame.setIconImage(logoImage);
+    }
+
+    UndoManager undoManager = new UndoManager();
+
+    editorArea = new EditorArea(controller, iconsLoader, undoManager);
     fontDialog = new FontDialog(frame, editorArea.getTextPane());
     textColorDialog = new TextColorDialog(frame, editorArea.getTextPane());
     viewHelpDialog = new ViewHelpDialog(frame);
@@ -79,13 +81,13 @@ public class Viewer {
           exitApp();
         }
       }
-      
+
       public void windowDeactivated(WindowEvent e) {
         if (tempFileBufferModel != null) {
           tempFileBufferModel.saveOnWindowDeactivated();
         }
       }
-      
+
       public void windowIconified(WindowEvent e) {
         if (tempFileBufferModel != null) {
           tempFileBufferModel.forceSave();
@@ -95,8 +97,8 @@ public class Viewer {
   }
 
   public void toggleStatusBar() {
-    if (footerPanel != null) {
-      footerPanel.setVisible(!footerPanel.isVisible());
+    if (footer != null) {
+      footer.toggleVisibility();
     }
   }
 
@@ -160,10 +162,10 @@ public class Viewer {
     } else {
       setStatus(FooterStatus.SaveFailed);
       JOptionPane.showMessageDialog(
-          frame,
-          "Failed to save document",
-          "Save Error",
-          JOptionPane.ERROR_MESSAGE);
+        frame,
+        "Failed to save document",
+        "Save Error",
+        JOptionPane.ERROR_MESSAGE);
     }
   }
 
@@ -281,10 +283,10 @@ public class Viewer {
     }
 
     int option = JOptionPane.showConfirmDialog(frame,
-        "You have unsaved changes. Do you want to save before exiting?",
-        "Unsaved Changes",
-        JOptionPane.YES_NO_CANCEL_OPTION,
-        JOptionPane.WARNING_MESSAGE);
+                 "You have unsaved changes. Do you want to save before exiting?",
+                 "Unsaved Changes",
+                 JOptionPane.YES_NO_CANCEL_OPTION,
+                 JOptionPane.WARNING_MESSAGE);
 
     if (option == JOptionPane.CANCEL_OPTION) {
       return false;
@@ -310,9 +312,9 @@ public class Viewer {
       return true;
     } else {
       JOptionPane.showMessageDialog(frame,
-          "Failed to save document. Exit cancelled.",
-          "Save Error",
-          JOptionPane.ERROR_MESSAGE);
+                                    "Failed to save document. Exit cancelled.",
+                                    "Save Error",
+                                    JOptionPane.ERROR_MESSAGE);
       return false;
     }
   }
@@ -327,7 +329,9 @@ public class Viewer {
   }
 
   public void requestExit() {
-    handleExit();
+    if (handleExit()) {
+      exitApp();
+    }
   }
 
   public void appendText(String text) {
@@ -336,9 +340,9 @@ public class Viewer {
 
   public void showPrintError(String message) {
     JOptionPane.showMessageDialog(frame,
-        "Error printing document: " + message,
-        "Print Error",
-        JOptionPane.ERROR_MESSAGE);
+                                  "Error printing document: " + message,
+                                  "Print Error",
+                                  JOptionPane.ERROR_MESSAGE);
   }
 
   public Font getCurrentFont() {
@@ -348,4 +352,35 @@ public class Viewer {
   public void showUnsupportedOperationPopup() {
     JOptionPane.showMessageDialog(frame, "Unsupported operation", "Warning", JOptionPane.WARNING_MESSAGE);
   }
+
+
+  public File selectImageFile() {
+    JFileChooser fileChooser = getFileChooser();
+    int result = fileChooser.showOpenDialog(frame);
+    if (result == JFileChooser.APPROVE_OPTION) {
+      return fileChooser.getSelectedFile();
+    }
+    return null;
+  }
+
+  private JFileChooser getFileChooser() {
+    if (fileChooser == null) {
+      fileChooser = new JFileChooser();
+      FileNameExtensionFilter imageFilter = new FileNameExtensionFilter(
+        "Изображения (JPG, PNG, GIF, BMP)", "jpg", "jpeg", "png", "gif", "bmp");
+      fileChooser.setFileFilter(imageFilter);
+      fileChooser.setDialogTitle("Выберите изображение");
+      fileChooser.setAcceptAllFileFilterUsed(false);
+    }
+    return fileChooser;
+  }
+
+  public void insertImageToEditor(JLabel imageLabel) {
+    if (editorArea != null) {
+      editorArea.insertComponentToTextPane(imageLabel);
+    } else {
+      System.err.println("Editor area is not initialized.");
+    }
+  }
+
 }
