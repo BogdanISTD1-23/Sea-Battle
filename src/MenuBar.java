@@ -116,7 +116,7 @@ public class MenuBar extends JMenuBar {
     undoJMenuItem.setActionCommand(ActionCommand.Undo.name());
 
     JMenuItem redoJMenuItem = new JMenuItem("Redo", iconsLoader.getImageIconByName("redo.png"));
-    redoJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Y, ActionEvent.CTRL_MASK));
+    redoJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     redoJMenuItem.addActionListener((event) -> redo());
     redoJMenuItem.setActionCommand(ActionCommand.Redo.name());
 
