@@ -33,12 +33,14 @@ public class Viewer {
   private ViewHelpDialog viewHelpDialog;
   private SaveDocumentModel saveDocumentModel;
   private IconsLoader iconsLoader;
+  private DocumentExtractor documentExtractor;
 
   public Viewer() {
     iconsLoader = new IconsLoader();
     tempFileBufferModel = new TempFileBufferModel();
     Controller controller = new Controller(this);
     saveDocumentModel = new SaveDocumentModel();
+    documentExtractor = new DocumentExtractor(editorArea.getTextPane());
     createGUI(controller);
   }
 
@@ -389,5 +391,20 @@ public class Viewer {
       System.err.println("Editor area is not initialized.");
     }
   }
+  
+  public java.util.List<Image> getAllImagesFromTextPane() {
+    if (documentExtractor == null) {
+      return new java.util.ArrayList<>();
+    }
+    return documentExtractor.getAllImages();
+  }
+
+  public java.util.List<DocumentElement> getDocumentElements() {
+    if (documentExtractor == null) {
+      return new java.util.ArrayList<>();
+    }
+    return documentExtractor.getDocumentElements();
+  }
+
 
 }

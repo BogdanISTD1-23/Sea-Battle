@@ -2,7 +2,6 @@ import java.awt.Font;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.awt.Color;
-import java.awt.Image;
 import javax.swing.JOptionPane;
 
 public class PrintDocumentAction implements Action {
@@ -18,11 +17,10 @@ public class PrintDocumentAction implements Action {
 
   public void execute() {
     try {
-      String content = viewer.contentTextArea();
       Font font = viewer.getCurrentFont();
       Color textColor = viewer.getCurrentTextColor();
-      Image image = null;
-      PrintDocument printDoc = new PrintDocument(content, font, image, textColor);
+      java.util.List<DocumentElement> elements = viewer.getDocumentElements();
+      PrintDocument printDoc = new PrintDocument(elements, font, textColor);
       PrinterJob job = PrinterJob.getPrinterJob();
       job.setPrintable(printDoc);
       boolean doPrint = job.printDialog();
