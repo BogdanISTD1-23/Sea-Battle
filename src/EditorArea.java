@@ -1,14 +1,20 @@
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
 import javax.swing.BorderFactory;
+import javax.swing.InputMap;
+import javax.swing.JComponent;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
+import javax.swing.KeyStroke;
 import javax.swing.border.EmptyBorder;
 import javax.swing.undo.UndoManager;
-import javax.swing.JComponent;
 
 public class EditorArea extends JScrollPane {
   private JTextPane textPane;
@@ -52,9 +58,32 @@ public class EditorArea extends JScrollPane {
       }
     });
 
+    setupKeyBindings(controller);
+
     return textPane;
   }
 
+  private void setupKeyBindings(Controller controller) {
+    InputMap inputMap = textPane.getInputMap(JComponent.WHEN_FOCUSED);
+    ActionMap actionMap = textPane.getActionMap();
+
+    KeyStroke ctrlH = KeyStroke.getKeyStroke(KeyEvent.VK_H, ActionEvent.CTRL_MASK);
+
+    Object oldAction = inputMap.get(ctrlH);
+    if (oldAction != null) {
+      inputMap.remove(ctrlH);
+    }
+
+    inputMap.put(ctrlH, "replaceAction");
+
+    actionMap.put("replaceAction", new AbstractAction() {
+      @Override
+      public void actionPerformed(ActionEvent e) {
+        controller.actionPerformed(new ActionEvent(textPane, ActionEvent.ACTION_PERFORMED,
+            ActionCommand.Replace.name()));
+      }
+    });
+  }
 
   public void insertComponentToTextPane(JComponent component) {
     if (component != null) {

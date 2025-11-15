@@ -2,6 +2,8 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -48,6 +50,15 @@ public class SearchAndReplaceService {
   public void showReplaceDialog() {
     if (replaceDialog == null) {
       replaceDialog = buildReplaceDialog();
+      replaceDialog.addWindowListener(new WindowAdapter() {
+        public void windowClosing(WindowEvent e) {
+          textComponent.requestFocusInWindow();
+        }
+
+        public void windowClosed(WindowEvent e) {
+          textComponent.requestFocusInWindow();
+        }
+      });
     }
     replaceDialog.setVisible(true);
   }
@@ -288,7 +299,12 @@ public class SearchAndReplaceService {
       replaceField.setText("");
     });
 
-    close.addActionListener(e -> dialog.setVisible(false));
+    close.addActionListener(e -> {
+      dialog.setVisible(false);
+      SwingUtilities.invokeLater(() -> {
+        textComponent.requestFocusInWindow();
+      });
+    });
 
     JPanel fields = new JPanel(new GridLayout(2, 2, 6, 6));
     fields.add(new JLabel("Find:"));
@@ -537,10 +553,11 @@ public class SearchAndReplaceService {
   }
 
   private JDialog createBaseDialog(String title, int width, int height) {
-    JDialog dialog = new JDialog(parentFrame, title, false);
+    JDialog dialog = new JDialog(parentFrame, title, true);
     dialog.setSize(width, height);
     dialog.setResizable(false);
     dialog.setLocationRelativeTo(parentFrame);
+    dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
     return dialog;
   }
 
