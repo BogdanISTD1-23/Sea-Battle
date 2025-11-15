@@ -6,12 +6,12 @@ import java.awt.Color;
 import java.awt.Font;
 import javax.swing.colorchooser.AbstractColorChooserPanel;
 import javax.swing.event.ChangeListener;
+import javax.swing.text.JTextComponent;
 import javax.swing.event.ChangeEvent;
 import javax.swing.SwingConstants;
 import javax.swing.BorderFactory;
 import javax.swing.JColorChooser;
-import javax.swing.JTextArea;
-import javax.swing.text.JTextComponent;
+import javax.swing.JTextPane;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
@@ -25,12 +25,7 @@ public class TextColorDialog {
   private JColorChooser colorchooser;
   private JLabel previewLabel;
 
-  public TextColorDialog(JFrame parentFrame, JTextArea textArea) {
-    this.parentFrame = parentFrame;
-    this.textComponent = textArea;
-  }
-
-  public TextColorDialog(JFrame parentFrame, javax.swing.JTextPane textPane) {
+  public TextColorDialog(JFrame parentFrame, JTextPane textPane) {
     this.parentFrame = parentFrame;
     this.textComponent = textPane;
   }
@@ -39,11 +34,9 @@ public class TextColorDialog {
     if (colorDialog == null) {
       colorDialog = createColorDialog();
     }
-
     Color currentColor = textComponent.getForeground();
     colorchooser.setColor(currentColor);
     previewLabel.setForeground(currentColor);
-
     colorDialog.setLocationRelativeTo(parentFrame);
     colorDialog.setVisible(true);
   }
@@ -103,20 +96,17 @@ public class TextColorDialog {
     JPanel panel = new JPanel();
     JButton okButton = new JButton("OK");
     JButton cancelButton = new JButton("Cancel");
-
     okButton.addActionListener(new ActionListener() {
       public void actionPerformed(ActionEvent e) {
         setSelectedColor();
         colorDialog.setVisible(false);
       }
     });
-
     cancelButton.addActionListener(new ActionListener() {
       public void actionPerformed(ActionEvent e) {
         colorDialog.setVisible(false);
       }
     });
-
     panel.add(okButton);
     panel.add(cancelButton);
     return panel;
