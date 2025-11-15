@@ -73,11 +73,8 @@ public class EditorArea extends JScrollPane {
     if (oldAction != null) {
       inputMap.remove(ctrlH);
     }
-
     inputMap.put(ctrlH, "replaceAction");
-
     actionMap.put("replaceAction", new AbstractAction() {
-      @Override
       public void actionPerformed(ActionEvent e) {
         controller.actionPerformed(new ActionEvent(textPane, ActionEvent.ACTION_PERFORMED,
             ActionCommand.Replace.name()));

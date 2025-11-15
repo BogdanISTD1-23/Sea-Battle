@@ -16,6 +16,15 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.JTextComponent;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
+import javax.swing.InputMap;
+import javax.swing.JComponent;
+import javax.swing.KeyStroke;
+
+
 
 public class SearchAndReplaceService {
 
@@ -113,6 +122,16 @@ public class SearchAndReplaceService {
     });
 
     close.addActionListener(e -> dialog.setVisible(false));
+
+    setupF3KeyBinding(dialog, () -> {
+      if (queryField.getText().isEmpty()) {
+        return;
+      }
+      updateOptions(queryField, caseBox, wholeBox);
+      if (!findNextInternal()) {
+        showNotFoundInFind();
+      }
+    });
 
     JPanel north = new JPanel(new BorderLayout(6, 6));
     north.add(new JLabel("Find:"), BorderLayout.WEST);
@@ -304,6 +323,16 @@ public class SearchAndReplaceService {
       SwingUtilities.invokeLater(() -> {
         textComponent.requestFocusInWindow();
       });
+    });
+
+    setupF3KeyBinding(dialog, () -> {
+      if (findField.getText().isEmpty()) {
+        return;
+      }
+      updateOptions(findField, caseBox, wholeBox);
+      if (!findNextInternal()) {
+        showNotFound();
+      }
     });
 
     JPanel fields = new JPanel(new GridLayout(2, 2, 6, 6));
@@ -565,5 +594,20 @@ public class SearchAndReplaceService {
     JPanel content = new JPanel(new BorderLayout(8, 8));
     content.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
     return content;
+  }
+
+  private void setupF3KeyBinding(JDialog dialog, Runnable action) {
+    InputMap inputMap = dialog.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+    ActionMap actionMap = dialog.getRootPane().getActionMap();
+
+    KeyStroke f3Key = KeyStroke.getKeyStroke(KeyEvent.VK_F3, 0);
+    inputMap.put(f3Key, "findNextAction");
+
+    actionMap.put("findNextAction", new AbstractAction() {
+      @Override
+      public void actionPerformed(ActionEvent e) {
+        action.run();
+      }
+    });
   }
 }
