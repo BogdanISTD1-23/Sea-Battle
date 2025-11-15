@@ -259,7 +259,7 @@ public class SearchAndReplaceService {
         return;
       }
       updateOptions(findField, caseBox, wholeBox);
-      if (!findFirst()) {
+      if (!findNextInternal()) {
         showNotFound();
       }
     });
