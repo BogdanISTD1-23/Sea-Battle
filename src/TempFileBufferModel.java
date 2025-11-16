@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import javax.swing.Timer;
 import javax.swing.text.Document;
 
@@ -124,16 +123,6 @@ public class TempFileBufferModel {
     if (isDirty) {
       saveToHiddenFile();
     }
-  }
-
-  private void startAutoSaveTimer() {
-    autoSaveTimer = new Timer(10000, e -> {
-      if (isDirty) {
-        saveToHiddenFile();
-      }
-    });
-    autoSaveTimer.setRepeats(true);
-    autoSaveTimer.start();
   }
 
   public void saveOnWindowDeactivated() {
