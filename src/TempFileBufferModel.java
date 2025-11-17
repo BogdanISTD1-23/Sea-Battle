@@ -11,9 +11,11 @@ import javax.swing.text.Document;
 
 public class TempFileBufferModel {
   private static final String DEFAULT_BASENAME = "stylepad_autosave";
+  private static final String SAVED_FILES_SUBDIR = "stylepad_saved";
 
   private File storageDirectory;
   private File hiddenTempFile;
+  private File previousTempFile;
   private String currentContent;
   private Timer autoSaveTimer;
   private boolean isDirty;
@@ -22,16 +24,43 @@ public class TempFileBufferModel {
     currentContent = "";
     isDirty = false;
 
-    File safeTempDir = new File(System.getProperty("java.io.tmpdir"));
-    updateStorageLocation(safeTempDir, "untitled");
+    updateStorageLocation("untitled", false);
   }
 
-  private void updateStorageLocation(File preferredDirectory, String documentName) {
-    File targetDirectory = determineWritableDirectory(preferredDirectory);
-    if (targetDirectory == null) {
-      System.err.println("No writable directory available for autosave buffer.");
+  private void updateStorageLocation(String documentName, boolean isSavedFile) {
+    // Save current content to old file before switching
+    if (hiddenTempFile != null && isDirty) {
+      saveToHiddenFile();
+    }
+    
+    // Clean up previous temp file from last switch (if any)
+    if (previousTempFile != null && !previousTempFile.equals(hiddenTempFile)) {
+      cleanupOldTempFile(previousTempFile);
+      previousTempFile = null;
+    }
+    
+    // Always use temp directory, but create subdirectory for saved files
+    File tempDir = new File(System.getProperty("java.io.tmpdir"));
+    if (tempDir == null || !tempDir.exists() || !tempDir.canWrite()) {
+      System.err.println("No writable temp directory available for autosave buffer.");
+      previousTempFile = hiddenTempFile;
       hiddenTempFile = null;
       return;
+    }
+
+    File targetDirectory;
+    if (isSavedFile) {
+      // For saved files, use a subdirectory in temp
+      targetDirectory = new File(tempDir, SAVED_FILES_SUBDIR);
+      if (!targetDirectory.exists()) {
+        if (!targetDirectory.mkdirs()) {
+          System.err.println("Failed to create subdirectory for saved files autosave.");
+          targetDirectory = tempDir;
+        }
+      }
+    } else {
+      // For unsaved files, use temp root
+      targetDirectory = tempDir;
     }
 
     if (!targetDirectory.equals(storageDirectory)) {
@@ -40,35 +69,37 @@ public class TempFileBufferModel {
 
     String safeName = sanitizeName(documentName);
     String fileName = "." + DEFAULT_BASENAME + "_" + safeName + ".tmp";
-    hiddenTempFile = new File(storageDirectory, fileName);
+    File newTempFile = new File(storageDirectory, fileName);
+    
+    // Mark current file as previous if switching to a different file
+    if (hiddenTempFile != null && !newTempFile.equals(hiddenTempFile)) {
+      previousTempFile = hiddenTempFile;
+    }
+    
+    hiddenTempFile = newTempFile;
 
     try {
+      // Ensure parent directory exists
+      if (hiddenTempFile.getParentFile() != null && !hiddenTempFile.getParentFile().exists()) {
+        hiddenTempFile.getParentFile().mkdirs();
+      }
       if (!hiddenTempFile.exists()) {
         hiddenTempFile.createNewFile();
       }
-      loadFromHiddenFile();
     } catch (IOException e) {
       System.err.println("Error initializing hidden buffer file: " + e.getMessage());
       hiddenTempFile = null;
     }
   }
-
-  private File determineWritableDirectory(File preferredDirectory) {
-    if (preferredDirectory != null && preferredDirectory.canWrite()) {
-      return preferredDirectory;
+  
+  private void cleanupOldTempFile(File oldFile) {
+    if (oldFile != null && oldFile.exists()) {
+      try {
+        oldFile.delete();
+      } catch (Exception e) {
+        System.err.println("Error deleting old temp file: " + e.getMessage());
+      }
     }
-
-    File userHome = new File(System.getProperty("user.home"));
-    if (userHome.exists() && userHome.canWrite()) {
-      return userHome;
-    }
-
-    File tempDir = new File(System.getProperty("java.io.tmpdir"));
-    if (tempDir.exists() && tempDir.canWrite()) {
-      return tempDir;
-    }
-
-    return null;
   }
 
   private String sanitizeName(String name) {
@@ -166,9 +197,11 @@ public class TempFileBufferModel {
 
   public void useDirectoryForDocument(File documentFile) {
     if (documentFile != null) {
-      updateStorageLocation(documentFile.getParentFile(), documentFile.getName());
+      // For saved files, store in temp/saved subdirectory with the file name
+      updateStorageLocation(documentFile.getName(), true);
     } else {
-      updateStorageLocation(null, "untitled");
+      // For unsaved files, use "untitled" as the name in temp root
+      updateStorageLocation("untitled", false);
     }
   }
 
@@ -182,6 +215,10 @@ public class TempFileBufferModel {
     }
     if (isDirty) {
       saveToHiddenFile();
+    }
+    // Clean up previous temp file on shutdown
+    if (previousTempFile != null && !previousTempFile.equals(hiddenTempFile)) {
+      cleanupOldTempFile(previousTempFile);
     }
   }
 
