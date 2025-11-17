@@ -14,6 +14,9 @@ import javax.swing.text.StyleConstants;
 import javax.swing.undo.UndoManager;
 
 public class MenuBar extends JMenuBar {
+  // Supress "has no definition of serialVersionUID" warning
+  private static final long serialVersionUID = 1L;
+
   private IconsLoader iconsLoader;
   private UndoManager undoManager;
   private JTextPane textPane;
@@ -116,7 +119,7 @@ public class MenuBar extends JMenuBar {
     undoJMenuItem.setActionCommand(ActionCommand.Undo.name());
 
     JMenuItem redoJMenuItem = new JMenuItem("Redo", iconsLoader.getImageIconByName("redo.png"));
-    redoJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Y, ActionEvent.CTRL_MASK));
+    redoJMenuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, ActionEvent.CTRL_MASK | ActionEvent.SHIFT_MASK));
     redoJMenuItem.addActionListener((event) -> redo());
     redoJMenuItem.setActionCommand(ActionCommand.Redo.name());
 

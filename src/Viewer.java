@@ -8,12 +8,13 @@ import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
-import javax.swing.undo.UndoManager;
+import javax.swing.JLabel;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
 
 public class Viewer {
   private JFileChooser fileChooser;
@@ -30,8 +31,9 @@ public class Viewer {
   private TextColorDialog textColorDialog;
   private ViewHelpDialog viewHelpDialog;
   private SaveDocumentModel saveDocumentModel;
-  private JPanel footerPanel;
   private IconsLoader iconsLoader;
+  private DocumentExtractor documentExtractor;
+  private UndoRedoManager undoRedoManager;
 
   public Viewer() {
     iconsLoader = new IconsLoader();
@@ -39,6 +41,7 @@ public class Viewer {
     Controller controller = new Controller(this);
     saveDocumentModel = new SaveDocumentModel();
     createGUI(controller);
+    documentExtractor = new DocumentExtractor(editorArea.getTextPane());
   }
 
   private void createGUI(Controller controller) {
@@ -49,16 +52,16 @@ public class Viewer {
       frame.setIconImage(logoImage);
     }
 
-    UndoManager undoManager = new UndoManager();
+    undoRedoManager = new UndoRedoManager();
 
-    editorArea = new EditorArea(controller, iconsLoader, undoManager);
+    editorArea = new EditorArea(controller, iconsLoader, undoRedoManager);
     fontDialog = new FontDialog(frame, editorArea.getTextPane());
     textColorDialog = new TextColorDialog(frame, editorArea.getTextPane());
     viewHelpDialog = new ViewHelpDialog(frame);
     searchService = new SearchAndReplaceService(frame, editorArea.getTextPane());
 
     ToolBar toolBar = new ToolBar(controller, iconsLoader);
-    MenuBar menuBar = new MenuBar(controller, iconsLoader, undoManager, editorArea.getTextPane(), fontDialog);
+    MenuBar menuBar = new MenuBar(controller, iconsLoader, undoRedoManager, editorArea.getTextPane(), fontDialog);
     footer = new Footer(editorArea.getTextPane());
 
     frame.setSize(800, 800);
@@ -96,8 +99,8 @@ public class Viewer {
   }
 
   public void toggleStatusBar() {
-    if (footerPanel != null) {
-      footerPanel.setVisible(!footerPanel.isVisible());
+    if (footer != null) {
+      footer.toggleVisibility();
     }
   }
 
@@ -161,10 +164,10 @@ public class Viewer {
     } else {
       setStatus(FooterStatus.SaveFailed);
       JOptionPane.showMessageDialog(
-          frame,
-          "Failed to save document",
-          "Save Error",
-          JOptionPane.ERROR_MESSAGE);
+        frame,
+        "Failed to save document",
+        "Save Error",
+        JOptionPane.ERROR_MESSAGE);
     }
   }
 
@@ -229,12 +232,19 @@ public class Viewer {
     }
   }
 
+  public boolean findNext() {
+  if (searchService != null) {
+    return searchService.findNext();
+  }
+  return false;
+}
+
   public Color getCurrentTextColor() {
     return editorArea.getTextPane().getForeground();
   }
 
   private void addListeners() {
-
+    editorArea.getTextPane().getDocument().addUndoableEditListener(undoRedoManager);
     editorArea.getTextPane().getDocument().addDocumentListener(new DocumentListener() {
       public void insertUpdate(DocumentEvent e) {
         onDocumentChanged();
@@ -282,10 +292,10 @@ public class Viewer {
     }
 
     int option = JOptionPane.showConfirmDialog(frame,
-        "You have unsaved changes. Do you want to save before exiting?",
-        "Unsaved Changes",
-        JOptionPane.YES_NO_CANCEL_OPTION,
-        JOptionPane.WARNING_MESSAGE);
+                 "You have unsaved changes. Do you want to save before exiting?",
+                 "Unsaved Changes",
+                 JOptionPane.YES_NO_CANCEL_OPTION,
+                 JOptionPane.WARNING_MESSAGE);
 
     if (option == JOptionPane.CANCEL_OPTION) {
       return false;
@@ -311,9 +321,9 @@ public class Viewer {
       return true;
     } else {
       JOptionPane.showMessageDialog(frame,
-          "Failed to save document. Exit cancelled.",
-          "Save Error",
-          JOptionPane.ERROR_MESSAGE);
+                                    "Failed to save document. Exit cancelled.",
+                                    "Save Error",
+                                    JOptionPane.ERROR_MESSAGE);
       return false;
     }
   }
@@ -329,9 +339,9 @@ public class Viewer {
 
   public void requestExit() {
     if (handleExit()) {
-        exitApp();
+      exitApp();
     }
-}
+  }
 
   public void appendText(String text) {
     editorArea.getTextPane().setText(editorArea.getTextPane().getText() + text);
@@ -339,9 +349,9 @@ public class Viewer {
 
   public void showPrintError(String message) {
     JOptionPane.showMessageDialog(frame,
-        "Error printing document: " + message,
-        "Print Error",
-        JOptionPane.ERROR_MESSAGE);
+                                  "Error printing document: " + message,
+                                  "Print Error",
+                                  JOptionPane.ERROR_MESSAGE);
   }
 
   public Font getCurrentFont() {
@@ -351,4 +361,50 @@ public class Viewer {
   public void showUnsupportedOperationPopup() {
     JOptionPane.showMessageDialog(frame, "Unsupported operation", "Warning", JOptionPane.WARNING_MESSAGE);
   }
+
+
+  public File selectImageFile() {
+    JFileChooser fileChooser = getFileChooser();
+    int result = fileChooser.showOpenDialog(frame);
+    if (result == JFileChooser.APPROVE_OPTION) {
+      return fileChooser.getSelectedFile();
+    }
+    return null;
+  }
+
+  private JFileChooser getFileChooser() {
+    if (fileChooser == null) {
+      fileChooser = new JFileChooser();
+      FileNameExtensionFilter imageFilter = new FileNameExtensionFilter(
+        "Imagines (JPG, PNG, GIF, BMP)", "jpg", "jpeg", "png", "gif", "bmp");
+      fileChooser.setFileFilter(imageFilter);
+      fileChooser.setDialogTitle("Выберите изображение");
+      fileChooser.setAcceptAllFileFilterUsed(false);
+    }
+    return fileChooser;
+  }
+
+  public void insertImageToEditor(JLabel imageLabel) {
+    if (editorArea != null) {
+      editorArea.insertComponentToTextPane(imageLabel);
+    } else {
+      System.err.println("Editor area is not initialized.");
+    }
+  }
+
+  public java.util.List<Image> getAllImagesFromTextPane() {
+    if (documentExtractor == null) {
+      return new java.util.ArrayList<>();
+    }
+    return documentExtractor.getAllImages();
+  }
+
+  public java.util.List<DocumentElement> getDocumentElements() {
+    if (documentExtractor == null) {
+      return new java.util.ArrayList<>();
+    }
+    return documentExtractor.getDocumentElements();
+  }
+
+
 }

@@ -3,7 +3,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -12,6 +11,9 @@ import javax.swing.JTextPane;
 import javax.swing.SwingUtilities;
 
 public class Footer extends JPanel {
+  // Supress "has no definition of serialVersionUID" warning
+  private static final long serialVersionUID = 1L;
+
   private JLabel statusLabel;
   private JLabel fileNameLabel;
   private JLabel cursorLabel;
@@ -130,6 +132,10 @@ public class Footer extends JPanel {
     SwingUtilities.invokeLater(() -> {
       cursorLabel.setText("Line: " + line + ", Column: " + column);
     });
+  }
+
+  public void toggleVisibility() {
+    setVisible(!isVisible());
   }
 
   private JLabel createLabel(String text, Font font) {

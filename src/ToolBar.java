@@ -2,6 +2,9 @@ import javax.swing.JButton;
 import javax.swing.JToolBar;
 
 public class ToolBar extends JToolBar {
+  // Supress "has no definition of serialVersionUID" warning
+  private static final long serialVersionUID = 1L;
+
   public ToolBar(Controller controller, IconsLoader iconsLoader) {
     JButton newButton = new JButton(iconsLoader.getImageIconByName("new.png"));
     newButton.setToolTipText("New Document");
