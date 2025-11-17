@@ -3,6 +3,8 @@ import javax.swing.JPopupMenu;
 import javax.swing.JSeparator;
 
 public class ContextMenu extends JPopupMenu {
+  // Supress "has no definition of serialVersionUID" warning
+  private static final long serialVersionUID = 1L;
 
   public ContextMenu(Controller controller, IconsLoader iconsLoader) {
     JMenuItem cut = new JMenuItem("Cut", iconsLoader.getImageIconByName("cut.png"));

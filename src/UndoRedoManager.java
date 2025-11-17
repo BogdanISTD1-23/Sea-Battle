@@ -4,6 +4,9 @@ import javax.swing.undo.UndoManager;
 import javax.swing.event.UndoableEditEvent;
 
 public class UndoRedoManager extends UndoManager {
+  // Supress "has no definition of serialVersionUID" warning
+  private static final long serialVersionUID = 1L;
+
   private Timer groupTimer;
   private CompoundEdit compoundEdit;
   private final int groupDelayMs;

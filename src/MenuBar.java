@@ -14,6 +14,9 @@ import javax.swing.text.StyleConstants;
 import javax.swing.undo.UndoManager;
 
 public class MenuBar extends JMenuBar {
+  // Supress "has no definition of serialVersionUID" warning
+  private static final long serialVersionUID = 1L;
+
   private IconsLoader iconsLoader;
   private UndoManager undoManager;
   private JTextPane textPane;

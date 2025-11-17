@@ -17,6 +17,9 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.undo.UndoManager;
 
 public class EditorArea extends JScrollPane {
+  // Supress "has no definition of serialVersionUID" warning
+  private static final long serialVersionUID = 1L;
+
   private JTextPane textPane;
 
   public EditorArea(Controller controller, IconsLoader iconsLoader, UndoManager undoManager) {

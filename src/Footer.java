@@ -11,6 +11,9 @@ import javax.swing.JTextPane;
 import javax.swing.SwingUtilities;
 
 public class Footer extends JPanel {
+  // Supress "has no definition of serialVersionUID" warning
+  private static final long serialVersionUID = 1L;
+
   private JLabel statusLabel;
   private JLabel fileNameLabel;
   private JLabel cursorLabel;
